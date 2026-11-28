@@ -1,4 +1,4 @@
--- schema.sql — đếm lượt dùng thử VoiceLabs (Supabase / Postgres).
+-- schema.sql — đếm lượt dùng thử Đoàn Voice AI (Supabase / Postgres).
 -- Chạy trong Supabase Dashboard → SQL Editor → New query, dán toàn bộ file rồi Run.
 -- Nguồn logic: quy-trinh-vibe-coding, references/bai-hoc-voicelabs.md §2.
 -- Nguyên tắc: kiểm tra đăng nhập → còn lượt → giới hạn giờ → làm việc chính

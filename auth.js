@@ -2,7 +2,7 @@
 // Cần nạp trước: /vendor/supabase.min.js rồi /config.js rồi file này.
 // Khóa anon là khóa công khai, được phép để trong trình duyệt.
 window.VL_AUTH = (() => {
-  const cfg = window.VL_CONFIG || {};
+  const cfg = window.DVA_CONFIG || {};
   const URL = cfg.SUPABASE_URL || "";
   const KEY = cfg.SUPABASE_ANON_KEY || "";
   const PLACEHOLDER = !URL || !KEY || URL.includes("YOUR-PROJECT") || KEY.includes("YOUR-ANON-KEY");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VoiceLabs — Tạo giọng nói</title>
+<title>Đoàn Voice AI — Tạo giọng nói</title>
 <link rel="icon" href="/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -92,7 +92,7 @@ footer input[type=range]{accent-color:var(--peach)}
 </head>
 <body>
 <aside>
-  <div class="logo"><img src="/logo.png" alt="">VoiceLabs</div>
+  <div class="logo"><img src="/logo.png" alt="">Đoàn Voice AI</div>
   <nav class="nav">
     <small>Công cụ</small>
     <a href="/app.html" class="on">🗣️ Tạo giọng nói</a>
@@ -190,7 +190,7 @@ function setTrial(n) {
   const out = n <= 0;
   $("go").disabled = out;
   $("go").textContent = out ? "Đã hết lượt thử" : "Tạo lời nói";
-  if (out) $("err").textContent = `Bạn đã dùng hết ${TRIAL} lượt thử miễn phí. Cảm ơn bạn đã trải nghiệm VoiceLabs!`;
+  if (out) $("err").textContent = `Bạn đã dùng hết ${TRIAL} lượt thử miễn phí. Cảm ơn bạn đã trải nghiệm Đoàn Voice AI!`;
 }
 function acctUI() {
   const a = $("acct");
@@ -207,7 +207,7 @@ sb.auth.onAuthStateChange((ev, s) => {
 });
 gate();
 
-const MAX = 5000, KEY = "voicelabs_gemini_key";
+const MAX = 5000, KEY = "doanvoiceai_gemini_key";
 const GEMINI = ["Charon","Kore","Puck","Zephyr","Fenrir","Leda","Orus","Aoede","Callirrhoe","Autonoe","Enceladus","Iapetus","Umbriel","Algieba","Despina","Erinome","Algenib","Rasalgethi","Laomedeia","Achernar","Alnilam","Schedar","Gacrux","Pulcherrima","Achird","Zubenelgenubi","Vindemiatrix","Sadachbia","Sadaltager","Sulafat"];
 const voices = [
   { id: "HoaiMy", name: "HoaiMy", gender: "Female", locale: "vi-VN" },
@@ -298,7 +298,7 @@ $("go").onclick = async () => {
 
 function render() {
   $("gens").innerHTML = items.slice(0, 10).map((x, i) =>
-    `<div class="gen${x === cur ? " now" : ""}"><button class="ib p" data-p="${i}" aria-label="Phát" type="button">▶</button><div class="t"><b>${esc(x.text)}</b><span>${esc(vname(x.voice))}</span></div><a class="ib" title="Tải xuống" href="${x.url}" download="voicelabs-${x.id}.${x.ext}">⬇</a><button class="ib" title="Xoá" data-d="${i}" type="button">✕</button></div>`).join("");
+    `<div class="gen${x === cur ? " now" : ""}"><button class="ib p" data-p="${i}" aria-label="Phát" type="button">▶</button><div class="t"><b>${esc(x.text)}</b><span>${esc(vname(x.voice))}</span></div><a class="ib" title="Tải xuống" href="${x.url}" download="doan-voice-ai-${x.id}.${x.ext}">⬇</a><button class="ib" title="Xoá" data-d="${i}" type="button">✕</button></div>`).join("");
   $("histList").innerHTML = items.map((x, i) =>
     `<div class="hi" data-p="${i}"><b>${esc(x.text.slice(0, 70))}</b><span>${esc(vname(x.voice))} · ${new Date(x.time).toLocaleString("vi-VN")}</span></div>`).join("") || '<span class="empty">Chưa có lịch sử.</span>';
 }
@@ -310,7 +310,7 @@ document.addEventListener("click", (e) => {
 });
 function play(x) {
   cur = x; au.src = x.url;
-  $("dl").hidden = false; $("dl").href = x.url; $("dl").download = `voicelabs-${x.id}.${x.ext}`;
+  $("dl").hidden = false; $("dl").href = x.url; $("dl").download = `doan-voice-ai-${x.id}.${x.ext}`;
   au.play(); $("pt").textContent = x.text.slice(0, 60); $("ps").textContent = vname(x.voice); render();
 }
 $("pp").onclick = () => au.src && (au.paused ? au.play() : au.pause());

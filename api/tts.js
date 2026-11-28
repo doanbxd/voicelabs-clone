@@ -162,7 +162,7 @@ export default async function handler(req, res) {
   let left;
   try { left = await trialLeft(user.id, token); }
   catch { return err(res, 500, "Không kiểm tra được lượt thử, thử lại sau.", "trial_check_failed"); }
-  if (left <= 0) return err(res, 402, "Bạn đã dùng hết 10 lượt thử miễn phí. Cảm ơn bạn đã trải nghiệm VoiceLabs!", "trial_used");
+  if (left <= 0) return err(res, 402, "Bạn đã dùng hết 10 lượt thử miễn phí. Cảm ơn bạn đã trải nghiệm Đoàn Voice AI!", "trial_used");
 
   const voice = String(body.voice || "HoaiMy");
   const rate = Number(body.rate) || 0, pitch = Number(body.pitch) || 0, volume = Number(body.volume) || 0;
@@ -209,7 +209,7 @@ export default async function handler(req, res) {
 
   res.status(200);
   res.setHeader("Content-Type", audio.type);
-  res.setHeader("Content-Disposition", `attachment; filename="voicelabs.${audio.ext}"`);
+  res.setHeader("Content-Disposition", `attachment; filename="doan-voice-ai.${audio.ext}"`);
   res.setHeader("x-trial-remaining", String(remaining));
   res.setHeader("Cache-Control", "no-store");
   res.send(audio.buffer);

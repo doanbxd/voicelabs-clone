@@ -1,4 +1,4 @@
-# VoiceLabs Clone — Hướng dẫn deploy
+# Đoàn Voice AI — Hướng dẫn deploy
 
 Bản clone viết mới hoàn toàn, giống tính năng + bố cục bản gốc: landing 8 khối, login Supabase, app tạo giọng (2 giọng Edge + 30 giọng Gemini BYOK), 10 lượt thử miễn phí/tài khoản.
 
@@ -35,6 +35,6 @@ Kiểm tra lại, theo thứ tự:
 ## Lưu ý
 
 - Lượt thử chỉ trừ **sau khi tạo audio thành công** (xem `api/tts.js`).
-- Khóa Gemini của khách chỉ lưu trong localStorage máy khách (`voicelabs_gemini_key`), server không lưu.
+- Khóa Gemini của khách chỉ lưu trong localStorage máy khách (`doanvoiceai_gemini_key`), server không lưu.
 - Giới hạn 20 lượt/giờ/IP trong `api/tts.js` là giới hạn mềm lưu trong bộ nhớ tiến trình (best-effort trên serverless); lượt chính thức đếm trong database.
 - Chưa có thanh toán: hết 10 lượt thì app chỉ báo hết lượt. Muốn bán thêm lượt thì thêm gói + VietQR/SePay sau.
