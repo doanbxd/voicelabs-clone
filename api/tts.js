@@ -176,13 +176,31 @@ export default async function handler(req, res) {
       audio = await geminiTts({ text, voiceName: voice.slice(7), style, geminiKey: key });
     } else {
       const edgeVoice = EDGE_VOICES[voice] || voice;
-      const buf = await edgeTts(text, { voice: edgeVoice, rate: pct(rate), pitch: hz(pitch), volume: pct(volume) });
+      // Edge TTS qua WebSocket đôi khi lỗi thoáng qua (đặc biệt trên serverless):
+      // thử lại 1 lần trước khi báo lỗi, để không mất lượt vì lỗi mạng nhất thời.
+      let buf;
+      try {
+        buf = await edgeTts(text, { voice: edgeVoice, rate: pct(rate), pitch: hz(pitch), volume: pct(volume) });
+      } catch (e1) {
+        console.error("tts edge retrying", edgeVoice, String(e1?.message || e1));
+        buf = await edgeTts(text, { voice: edgeVoice, rate: pct(rate), pitch: hz(pitch), volume: pct(volume) });
+      }
       audio = { buffer: Buffer.from(buf), type: "audio/mpeg", ext: "mp3" };
     }
   } catch (e) {
     const m = String(e?.message || e);
-    if (/khóa|key|API key|401|403/i.test(m)) return err(res, 400, "Khóa Gemini chưa đúng. Kiểm tra lại khóa rồi thử lại.", "bad_gemini_key");
-    return err(res, 502, "Giọng đọc chuẩn tạm không dùng được, thử chuyển sang giọng Gemini.", "edge_unavailable");
+    console.error("tts failed", voice, m);
+    // LỖI BÁO SAI ĐÃ SỬA 28/11: trước đây mọi lỗi chứa "key"/401/403 đều bị
+    // báo thành "Khóa Gemini chưa đúng", kể cả khi anh chọn HoaiMy/NamMinh
+    // (không cần khóa Gemini). Giờ chỉ giọng Gemini mới báo lỗi khóa;
+    // giọng Edge báo đúng là giọng chuẩn tạm lỗi, kèm lý do thật để kiểm tra.
+    if (voice.startsWith("gemini:") && /khóa|key|API key|401|403/i.test(m)) {
+      return err(res, 400, "Khóa Gemini chưa đúng. Kiểm tra lại khóa rồi thử lại.", "bad_gemini_key");
+    }
+    if (voice.startsWith("gemini:")) {
+      return err(res, 502, "Giọng Gemini tạm lỗi: " + m.slice(0, 120), "gemini_unavailable");
+    }
+    return err(res, 502, "Giọng đọc chuẩn tạm không dùng được (" + m.slice(0, 120) + "). Thử lại hoặc chuyển sang giọng Gemini.", "edge_unavailable");
   }
 
   // Thành công mới trừ lượt.
