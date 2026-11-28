@@ -1,0 +1,1 @@
+{"dependencies":{"edge-tts":"^1.0.1"},"description":"Clone VoiceLabs: văn bản thành giọng đọc tiếng Việt (Vercel + Supabase Auth, 10 lượt thử miễn phí). Code viết mới hoàn toàn.","engines":{"node":">=18"},"name":"voicelabs-clone","private":true,"scripts":{"dev":"vercel dev","start":"npx serve -l 3000 ."},"type":"module","version":"1.0.0"}

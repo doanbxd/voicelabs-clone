@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceLabs — Biến văn bản thành giọng đọc tiếng Việt tự nhiên</title>
+<meta name="description" content="Dán văn bản, chọn giọng, bấm tạo. Có ngay file mp3/wav để lồng tiếng video, làm sách nói, bài giảng hay quảng cáo. 10 lượt thử miễn phí.">
+<link rel="icon" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#EEF1DC;--card:#fff;--ink:#233009;--mute:#6B7250;--line:#E1E4CB;--cta:#3B4D12;--cta-ink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#101309;--card:#1A1E12;--ink:#F2F5E4;--mute:#A4AB88;--line:#2D3420;--cta:#A1CB35;--cta-ink:#141810}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--olive)}img{max-width:100%}
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 20px}
+/* 1. Thanh đầu trang */
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:26px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
+.logo img{width:34px;height:34px;border-radius:9px}
+nav{display:flex;gap:22px;margin-left:8px}
+nav a{color:var(--mute);text-decoration:none;font-size:14.5px;font-weight:500}
+nav a:hover{color:var(--ink)}
+.sp{flex:1}
+.btn{display:inline-block;border-radius:12px;padding:11px 22px;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer}
+.btn.main{background:var(--cta);color:var(--cta-ink)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink);background:var(--card)}
+/* 2. Hero */
+.hero{padding:64px 0 56px;background:radial-gradient(circle at 85% 10%,rgba(255,222,78,.35),transparent 30%),radial-gradient(circle at 8% 90%,rgba(161,203,53,.3),transparent 32%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.badge{display:inline-block;background:var(--sun);color:#2A2306;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px;margin-bottom:18px}
+h1{margin:0 0 16px;font-size:clamp(30px,4vw,44px);line-height:1.2;letter-spacing:-.8px}
+h1 em{font-style:normal;color:var(--olive)}
+.hero p.lead{font-size:18px;color:var(--mute);margin:0 0 26px;max-width:520px}
+.ticks{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:14.5px}
+.ticks li::before{content:"✓ ";color:var(--olive);font-weight:700}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 40px rgba(35,48,9,.12)}
+.demo h3{margin:0 0 4px;font-size:17px}
+.demo p.hint{margin:0 0 14px;color:var(--mute);font-size:13.5px}
+.vchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.vchip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.vchip.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+.demo blockquote{margin:0 0 14px;padding:14px 16px;background:var(--bg);border-radius:12px;font-size:15px;min-height:74px}
+.demo .row{display:flex;gap:10px;align-items:center}
+.play{width:46px;height:46px;border-radius:50%;border:0;background:var(--peach);color:#2A1500;font-size:18px;cursor:pointer;flex:none}
+.play:disabled{opacity:.5}
+.note{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+/* khối chung */
+section.blk{padding:64px 0}
+section.blk.alt{background:var(--card);border-block:1px solid var(--line)}
+h2{margin:0 0 10px;font-size:clamp(24px,3vw,32px);letter-spacing:-.5px;line-height:1.25}
+.sub{color:var(--mute);margin:0 0 30px;max-width:640px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card b{display:block;font-size:16.5px;margin-bottom:6px}
+.card p{margin:0;color:var(--mute);font-size:14.5px}
+.card .ic{font-size:26px;display:block;margin-bottom:10px}
+.voice-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.voice{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.voice b{font-size:16px}
+.voice small{display:block;color:var(--mute);margin:2px 0 10px}
+.voice p{margin:0 0 12px;font-style:italic;font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--lime);color:#1E2907;font-weight:800;margin-bottom:12px}
+.step b{display:block;margin-bottom:6px;font-size:16.5px}
+.step p{margin:0;color:var(--mute);font-size:14.5px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+details summary{font-weight:700;cursor:pointer}
+details p{margin:10px 0 0;color:var(--mute);font-size:15px}
+.final{text-align:center;padding:72px 0}
+.final p{color:var(--mute);margin:0 0 24px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.grid5{grid-template-columns:repeat(2,1fr)}.grid3,.voice-row,.steps{grid-template-columns:1fr}nav{display:none}}
+@media(max-width:400px){body{font-size:15px}.hero{padding:40px 0}section.blk{padding:44px 0}.btn{padding:11px 16px}}
+</style>
+</head>
+<body>
+<!-- 1. Thanh đầu trang -->
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><img src="/logo.png" alt="">VoiceLabs</a>
+  <nav><a href="#tinh-nang">Tính năng</a><a href="#giong-doc">Giọng đọc</a><a href="#cach-dung">Cách dùng</a><a href="#hoi-dap">Hỏi đáp</a></nav>
+  <span class="sp"></span>
+  <a class="btn ghost" href="/login.html">Đăng nhập</a>
+  <a class="btn main" href="/app.html">Mở app</a>
+</div></header>
+
+<!-- 2. Hero -->
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="badge">🎁 Tặng 10 lượt tạo giọng khi đăng ký</span>
+    <h1>Biến văn bản thành <em>giọng đọc tiếng Việt</em> tự nhiên, trong vài giây</h1>
+    <p class="lead">Dán văn bản, chọn giọng, bấm tạo. Có ngay file mp3/wav để lồng tiếng video, làm sách nói, bài giảng hay quảng cáo. Không cần cài đặt, không cần phòng thu.</p>
+    <a class="btn main" href="/app.html">Vào app, dùng thử miễn phí →</a>
+    <ul class="ticks"><li>32 giọng đọc</li><li>Đọc theo vùng miền</li><li>Tải mp3 / wav</li><li>Máy tính và điện thoại</li></ul>
+  </div>
+  <div class="demo" id="demo">
+    <h3>Nghe thử giọng mẫu</h3>
+    <p class="hint">Bấm ▶ để nghe. Đây là giọng đọc thử của trình duyệt trên máy bạn — giọng tạo thật trong app nghe tự nhiên hơn.</p>
+    <div class="vchips" id="vchips"></div>
+    <blockquote id="sampleText"></blockquote>
+    <div class="row"><button class="play" id="playBtn" type="button" aria-label="Nghe giọng mẫu">▶</button><span id="sampleName" style="font-weight:600"></span></div>
+    <p class="note">Muốn nghe đúng giọng HoaiMy / NamMinh / Gemini? <a href="/app.html">Vào app tạo thử miễn phí →</a></p>
+  </div>
+</div></section>
+
+<!-- 3. Dùng để làm gì -->
+<section class="blk"><div class="wrap">
+  <h2>Một giọng đọc cho mọi nội dung bạn làm</h2>
+  <p class="sub">Thay vì tự thu âm từng đoạn, bạn chỉ cần có kịch bản.</p>
+  <div class="grid5">
+    <div class="card"><span class="ic">🎬</span><b>Video TikTok, Reels</b><p>Lời bình cho video ngắn, review sản phẩm.</p></div>
+    <div class="card"><span class="ic">▶️</span><b>Kênh YouTube</b><p>Lồng tiếng video dài, kênh tin tức, kể chuyện.</p></div>
+    <div class="card"><span class="ic">🎧</span><b>Sách nói, truyện</b><p>Đọc chương truyện, podcast, bài viết.</p></div>
+    <div class="card"><span class="ic">🎓</span><b>Bài giảng</b><p>Thuyết minh slide, video khoá học.</p></div>
+    <div class="card"><span class="ic">📣</span><b>Quảng cáo</b><p>Lời quảng cáo, thông báo cửa hàng.</p></div>
+  </div>
+</div></section>
+
+<!-- 4. Tính năng -->
+<section class="blk alt" id="tinh-nang"><div class="wrap">
+  <h2>Đủ để làm việc thật, gọn để ai cũng dùng được</h2>
+  <p class="sub">Không cần học phần mềm thu âm, không cần phòng thu.</p>
+  <div class="grid3">
+    <div class="card"><span class="ic">🗣️</span><b>Giọng tự nhiên, rõ chữ</b><p>HoaiMy và NamMinh đọc tiếng Việt chuẩn, ngắt nghỉ đúng dấu câu, nghe không bị “máy”.</p></div>
+    <div class="card"><span class="ic">🎭</span><b>Đọc theo phong cách</b><p>Với giọng Gemini, chỉ cần viết “giọng Huế, trầm ấm” hay “hào hứng như MC” là giọng đổi theo.</p></div>
+    <div class="card"><span class="ic">🎚️</span><b>Chỉnh tốc độ, cao độ</b><p>Kéo thanh trượt để đọc nhanh hơn, chậm hơn, trầm hơn hay to hơn cho vừa video.</p></div>
+    <div class="card"><span class="ic">⬇️</span><b>Tải mp3 / wav</b><p>Nghe thử ngay trên trang, ưng thì tải về, kéo thẳng vào CapCut, Premiere hay bất kỳ phần mềm dựng nào.</p></div>
+    <div class="card"><span class="ic">📄</span><b>5.000 ký tự mỗi lần</b><p>Đủ cho một kịch bản video vài phút. Văn bản dài thì chia thành nhiều đoạn.</p></div>
+    <div class="card"><span class="ic">🌐</span><b>Chạy ngay trên trình duyệt</b><p>Không cài phần mềm. Mở trên máy tính hay điện thoại đều dùng được, lịch sử tạo giọng hiện ngay bên cạnh.</p></div>
+  </div>
+</div></section>
+
+<!-- 5. Giọng mẫu thật -->
+<section class="blk" id="giong-doc"><div class="wrap">
+  <h2>Hai bộ giọng, chọn theo việc bạn cần</h2>
+  <p class="sub">Bộ giọng chuẩn dùng ngay. Bộ giọng Gemini linh hoạt hơn, đọc theo cảm xúc và vùng miền.</p>
+  <div class="voice-row">
+    <div class="voice"><b>HoaiMy</b><small>Giọng nữ · nhẹ nhàng, rõ chữ — dùng ngay, không cần khóa</small><p>“Hà Nội vào thu, gió heo may se lạnh, phố cổ thơm mùi cốm mới…”</p><button class="btn ghost" data-sample="0" type="button">▶ Nghe thử</button></div>
+    <div class="voice"><b>NamMinh</b><small>Giọng nam · chắc, ấm — dùng ngay, không cần khóa</small><p>“Mời bà con ghé Huế một lần, ăn bát bún bò, nghe câu hò trên sông Hương…”</p><button class="btn ghost" data-sample="1" type="button">▶ Nghe thử</button></div>
+    <div class="voice"><b>Giọng Gemini — 30 giọng</b><small>Đọc theo phong cách, vùng miền — cần khóa Gemini miễn phí của bạn</small><p>“Ê mấy bạn ơi! Hôm nay quán mình có món mới nè, ghé thử liền nha…”</p><button class="btn ghost" data-sample="2" type="button">▶ Nghe thử</button></div>
+  </div>
+  <p class="note">Giọng mẫu trên trang này phát bằng giọng đọc của trình duyệt để bạn hình dung nội dung. Giọng tạo thật trong app (HoaiMy, NamMinh, Gemini) nghe tự nhiên hơn nhiều.</p>
+</div></section>
+
+<!-- 6. Cách dùng -->
+<section class="blk alt" id="cach-dung"><div class="wrap">
+  <h2>Ba bước, chưa tới một phút</h2>
+  <div class="steps">
+    <div class="step"><b>Tạo tài khoản</b><p>Đăng ký bằng email hoặc Google. Tài khoản mới có sẵn 10 lượt tạo giọng miễn phí.</p></div>
+    <div class="step"><b>Dán văn bản, chọn giọng</b><p>Dán kịch bản, chọn HoaiMy, NamMinh hoặc giọng Gemini, chỉnh tốc độ nếu cần.</p></div>
+    <div class="step"><b>Bấm tạo, tải về</b><p>Nghe thử ngay trên trang. Ưng thì tải file mp3/wav về dùng.</p></div>
+  </div>
+</div></section>
+
+<!-- 7. Hỏi đáp -->
+<section class="blk" id="hoi-dap"><div class="wrap">
+  <h2>Câu hỏi thường gặp</h2>
+  <details><summary>VoiceLabs có mất phí không?</summary><p>Mỗi tài khoản mới được 10 lượt tạo giọng miễn phí để trải nghiệm. Bạn chỉ cần đăng ký bằng email hoặc Google, không cần thẻ thanh toán.</p></details>
+  <details><summary>Khóa Gemini là gì, lấy ở đâu?</summary><p>Giọng Gemini chạy bằng khóa API của Google. Bạn lấy miễn phí tại aistudio.google.com/apikey, rồi dán vào app khi chọn giọng Gemini. Giọng HoaiMy và NamMinh không cần khóa.</p></details>
+  <details><summary>Khóa Gemini của tôi có bị lưu lại không?</summary><p>Không. Khóa chỉ lưu trong trình duyệt trên máy của bạn và được gửi kèm mỗi lần tạo giọng. Máy chủ VoiceLabs không lưu khóa.</p></details>
+  <details><summary>Mỗi lần đọc được bao nhiêu chữ?</summary><p>Tối đa 5.000 ký tự mỗi lần, khoảng một kịch bản video vài phút. Văn bản dài hơn thì chia thành nhiều đoạn rồi ghép lại.</p></details>
+  <details><summary>Tôi dùng trên điện thoại được không?</summary><p>Được. VoiceLabs chạy trên trình duyệt nên mở trên máy tính, máy tính bảng hay máy tính đều dùng được, không cần cài app.</p></details>
+</div></section>
+
+<!-- 8. Khối kêu gọi cuối -->
+<section class="final"><div class="wrap">
+  <h2>Kịch bản đã có, giờ chỉ cần giọng đọc</h2>
+  <p>Đăng ký miễn phí, nhận 10 lượt tạo giọng và nghe thành quả đầu tiên ngay hôm nay.</p>
+  <a class="btn main" href="/app.html">Vào app, dùng thử miễn phí →</a>
+</div></section>
+
+<footer><div class="wrap"><span><b>VoiceLabs</b> — Giọng đọc tiếng Việt tự nhiên</span><span class="sp"></span><a href="/login.html">Đăng nhập</a><a href="/app.html">Mở app</a></div></footer>
+
+<script>
+// Giọng mẫu: phát bằng speechSynthesis của trình duyệt, ghi rõ không phải file mẫu thật.
+const SAMPLES = [
+  { name: "HoaiMy — giọng Hà Nội, nhẹ nhàng", text: "Hà Nội vào thu, gió heo may se lạnh, phố cổ thơm mùi cốm mới." },
+  { name: "NamMinh — giọng Huế, trầm ấm", text: "Mời bà con ghé Huế một lần, ăn bát bún bò, nghe câu hò trên sông Hương." },
+  { name: "Gemini — giọng miền Nam, vui vẻ", text: "Ê mấy bạn ơi! Hôm nay quán mình có món mới nè, ghé thử liền nha." },
+];
+let cur = 0;
+const chipsEl = document.getElementById("vchips"), txtEl = document.getElementById("sampleText"),
+      nameEl = document.getElementById("sampleName"), playBtn = document.getElementById("playBtn");
+function show(i) {
+  cur = i;
+  txtEl.textContent = "“" + SAMPLES[i].text + "”";
+  nameEl.textContent = SAMPLES[i].name;
+  chipsEl.querySelectorAll(".vchip").forEach((b, j) => b.classList.toggle("on", j === i));
+}
+SAMPLES.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "vchip"; b.type = "button"; b.textContent = s.name.split(" — ")[0];
+  b.onclick = () => { speechSynthesis.cancel(); show(i); };
+  chipsEl.appendChild(b);
+});
+function speak(i) {
+  if (!("speechSynthesis" in window)) { alert("Trình duyệt này không hỗ trợ nghe thử, bạn vào app để tạo giọng thật nhé."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(SAMPLES[i].text);
+  u.lang = "vi-VN";
+  const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith("vi"));
+  if (v) u.voice = v;
+  u.onend = () => { playBtn.textContent = "▶"; };
+  playBtn.textContent = "⏸";
+  speechSynthesis.speak(u);
+}
+playBtn.onclick = () => { if (speechSynthesis.speaking) { speechSynthesis.cancel(); playBtn.textContent = "▶"; } else speak(cur); };
+document.querySelectorAll("[data-sample]").forEach((b) => b.onclick = () => { show(+b.dataset.sample); speak(+b.dataset.sample); });
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+show(0);
+</script>
+</body>
+</html>

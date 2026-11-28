@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi" class="gate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceLabs — Tạo giọng nói</title>
+<link rel="icon" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#FFFDF5;--side:#F4F6E4;--line:#E5E6CF;--ink:#233009;--mute:#6B7250;--card:#fff;--sel:#E6EFC6;--primary:#769826;--primary-ink:#fff;--cta:#A1CB35;--cta-ink:#1E2907;--soft-sun:#FFF6CC;--soft-peach:#FFE7D3;--err:#C2410C;--shadow:0 1px 2px rgba(35,48,9,.06),0 6px 18px rgba(35,48,9,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#15180E;--side:#1B1F12;--line:#2D3420;--ink:#F2F5E4;--mute:#A4AB88;--card:#1E2315;--sel:#2C3A14;--primary:#A1CB35;--primary-ink:#15180E;--cta:#A1CB35;--cta-ink:#15180E;--soft-sun:#3A3415;--soft-peach:#3D2A1A;--err:#FF9D4D;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}.gate body{visibility:hidden}
+body{margin:0;font:15px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr) 340px;grid-template-rows:56px 1fr 76px}
+button{font-family:inherit}
+aside{grid-row:1/4;background:var(--side);border-right:1px solid var(--line);padding:18px 14px;overflow:auto;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:0 8px 24px}
+.logo img{width:34px;height:34px;border-radius:9px}
+.nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none;opacity:.85;font-size:14.5px}
+.nav a.on{background:var(--sel);opacity:1;font-weight:600;box-shadow:inset 3px 0 0 var(--olive)}
+.nav small{display:block;color:var(--mute);font-size:12px;margin:18px 10px 6px;text-transform:uppercase;letter-spacing:.06em}
+.stripe{margin-top:auto;display:flex;height:6px;border-radius:6px;overflow:hidden}
+.stripe i{flex:1}
+header{grid-column:2/4;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 24px;font-weight:600}
+header .tag{font-size:12px;background:var(--soft-sun);border-radius:999px;padding:3px 10px}
+header .sp{flex:1}
+.acct{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500;min-width:0}
+.acct .who{display:flex;align-items:center;gap:8px;min-width:0}
+.acct .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.quota{color:var(--mute);font-size:12.5px;white-space:nowrap}
+main{padding:26px 36px;overflow-y:auto;min-width:0}
+.editor{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+.voicechip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px 6px 8px;font-weight:600;font-size:14px;background:var(--sel)}
+.dot{width:22px;height:22px;border-radius:50%;background:conic-gradient(#769826,#A1CB35,#FFDE4E,#FF9D4D,#769826)}
+textarea{width:100%;height:240px;border:0;outline:0;resize:vertical;background:transparent;color:var(--ink);font:inherit;font-size:17px;line-height:1.6;margin:14px 0 8px}
+textarea::placeholder{color:var(--mute)}
+.bar{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.bar .sp{flex:1}
+.go{background:var(--cta);color:var(--cta-ink);border:0;border-radius:12px;padding:11px 24px;font-weight:700;font-size:15px;cursor:pointer}
+.go:hover{filter:brightness(1.06)}.go:disabled{opacity:.55;cursor:wait}
+.gens{margin-top:22px;display:grid;gap:12px}
+.gen{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--card)}
+.gen.now{border-color:var(--peach);background:var(--soft-peach)}
+.gen .t{flex:1;min-width:0}.gen .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px}
+.gen .t span{color:var(--mute);font-size:12.5px}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px;display:grid;place-items:center;text-decoration:none;flex:none}
+.ib:hover{border-color:var(--olive)}
+.ib.p{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.ib.pill{width:auto;height:36px;border-radius:10px;padding:0 14px;font-size:13px}
+.panel{border-left:1px solid var(--line);overflow:auto;padding:0 22px 24px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:0 -22px 18px;padding:0 22px}
+.tabs button{background:none;border:0;padding:16px 0 12px;font-weight:600;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--olive)}
+label.h{display:block;font-weight:600;margin:18px 0 8px}
+select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+select:focus,input:focus,#style:focus{outline:2px solid var(--lime);outline-offset:1px}
+.keybox{margin-top:14px;font-size:13.5px;background:var(--soft-sun);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.keybox span{flex:1;min-width:120px}
+#style{width:100%;height:70px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+.sl{margin:18px 0}.sl .r{display:flex;justify-content:space-between;font-weight:600}.sl .r i{font-style:normal;color:var(--olive)}
+input[type=range]{width:100%;accent-color:var(--olive)}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:12.5px}
+.hist{display:grid;gap:10px}.hi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;cursor:pointer;background:var(--card)}
+.hi:hover{border-color:var(--lime)}
+.hi span{color:var(--mute);font-size:12px;display:block}
+footer{grid-column:2/4;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 24px;background:var(--side)}
+footer .info{width:260px;min-width:0}footer .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+footer .info span{color:var(--mute);font-size:12.5px}
+footer .ib.p{width:44px;height:44px;background:var(--peach);border-color:var(--peach);color:#2A1500}
+footer .seek{flex:1;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px}
+footer input[type=range]{accent-color:var(--peach)}
+.err{color:var(--err);font-size:14px;margin-top:8px}
+.empty{color:var(--mute)}
+#modal{position:fixed;inset:0;background:rgba(21,24,14,.5);display:none;place-items:center;z-index:9}
+#modal .box{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;width:min(480px,92vw);border-top:6px solid var(--lime)}
+#modal a{color:var(--olive);font-weight:600}
+#keyin{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+@media(max-width:1000px){
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}
+  aside{display:none}header{grid-column:1;padding:10px 16px;flex-wrap:wrap}
+  .acct .who span{max-width:150px}main{padding:16px}
+  .panel,footer{grid-column:1}.panel{border:0;padding:0 16px 24px}
+  .tabs{margin:0 -16px 18px;padding:0 16px}
+  footer{position:sticky;bottom:0;padding:12px 16px;gap:12px}
+  footer .info{width:auto;flex:0 1 120px}
+}
+</style>
+<script src="/vendor/supabase.min.js"></script>
+<script src="/config.js"></script>
+<script src="/auth.js"></script>
+</head>
+<body>
+<aside>
+  <div class="logo"><img src="/logo.png" alt="">VoiceLabs</div>
+  <nav class="nav">
+    <small>Công cụ</small>
+    <a href="/app.html" class="on">🗣️ Tạo giọng nói</a>
+    <a href="#" onclick="return false">🔁 Đổi giọng nói (sắp có)</a>
+  </nav>
+  <div class="stripe"><i style="background:#769826"></i><i style="background:#A1CB35"></i><i style="background:#FFDE4E"></i><i style="background:#FF9D4D"></i></div>
+</aside>
+
+<header>
+  <span>🎙️ Chuyển văn bản thành giọng nói</span><span class="tag">Tiếng Việt</span>
+  <span class="sp"></span>
+  <div class="acct" id="acct"></div>
+</header>
+
+<main>
+  <div class="editor">
+    <span class="voicechip"><span class="dot"></span><span id="chip">HoaiMy (vi-VN)</span></span>
+    <textarea id="text" placeholder="Dán văn bản cần đọc vào đây… (tối đa 5.000 ký tự)" maxlength="5000"></textarea>
+    <div class="bar"><span id="count">0 / 5.000</span><span class="sp"></span><button class="go" id="go" type="button">Tạo lời nói</button></div>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="gens" id="gens"></div>
+</main>
+
+<section class="panel">
+  <div class="tabs">
+    <button class="on" data-t="set" type="button">Cài đặt</button>
+    <button data-t="his" type="button">Lịch sử</button>
+  </div>
+  <div id="set">
+    <label class="h" for="voice">Tiếng nói</label>
+    <select id="voice"></select>
+    <div class="keybox" id="keybox" hidden><span id="keytxt">Chưa có khóa Gemini.</span><button class="ib pill" id="keybtn" type="button">Nhập khóa Gemini</button></div>
+    <div id="stylebox" hidden>
+      <label class="h" for="style">Phong cách đọc (Gemini)</label>
+      <textarea id="style" placeholder="Ví dụ: giọng Huế, trầm ấm, chậm rãi…"></textarea>
+    </div>
+    <div class="sl"><div class="r"><span>Tốc độ</span><i id="vr">+0%</i></div><input type="range" id="rate" min="-50" max="100" value="0"><div class="ends"><span>Chậm</span><span>Nhanh</span></div></div>
+    <div class="sl"><div class="r"><span>Cao độ</span><i id="vp">+0 Hz</i></div><input type="range" id="pitch" min="-50" max="50" value="0"><div class="ends"><span>Trầm</span><span>Cao</span></div></div>
+    <div class="sl"><div class="r"><span>Âm lượng</span><i id="vv">+0%</i></div><input type="range" id="volume" min="-50" max="50" value="0"><div class="ends"><span>Nhỏ</span><span>Lớn</span></div></div>
+    <button class="ib pill" id="reset" type="button">↺ Đặt lại</button>
+  </div>
+  <div id="his" hidden><div class="hist" id="histList"><span class="empty">Chưa có lịch sử.</span></div></div>
+</section>
+
+<footer>
+  <div class="info"><b id="pt">Chưa có audio</b><span id="ps">—</span></div>
+  <button class="ib p" id="pp" aria-label="Phát / tạm dừng">▶</button>
+  <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
+  <a class="ib pill" id="dl" hidden>⬇ Tải xuống</a>
+</footer>
+
+<div id="modal"><div class="box">
+  <h3 style="margin:0 0 10px">Khóa Gemini (miễn phí)</h3>
+  <ol style="padding-left:20px;margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.7">
+    <li>Bấm <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">mở Google AI Studio</a> và đăng nhập Google.</li>
+    <li>Bấm <b>Create API key</b>, chọn dự án.</li>
+    <li>Sao chép khóa rồi dán vào ô dưới.</li>
+  </ol>
+  <input id="keyin" type="password" autocomplete="off" placeholder="Dán khóa vào đây">
+  <div class="err" id="keyerr"></div>
+  <p style="color:var(--mute);font-size:12.5px;margin:10px 0">Khóa chỉ lưu trong trình duyệt của bạn, chỉ dùng để gọi Google khi bạn bấm tạo giọng. Để trống rồi bấm Lưu để xoá khóa.</p>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="ib pill" id="keycancel" type="button">Đóng</button><button class="go" id="keysave" type="button">Lưu</button></div>
+</div></div>
+<audio id="au"></audio>
+
+<script>
+const $ = (id) => document.getElementById(id), au = $("au");
+const AUTH = window.VL_AUTH;
+let session = null;
+
+// Chưa cấu hình Supabase → báo rõ, không cho vào app mù.
+if (!AUTH.isConfigured()) {
+  document.documentElement.classList.remove("gate");
+  document.body.innerHTML = '<main style="padding:40px"><h2>Chưa cấu hình Supabase</h2><p>Điền SUPABASE_URL và SUPABASE_ANON_KEY vào <b>config.js</b> rồi tải lại trang. Xem README_DEPLOY.md Bước 1–2.</p><p><a href="/login.html">← Về trang đăng nhập</a></p></main>';
+  throw new Error("Supabase chưa cấu hình");
+}
+const sb = AUTH.client();
+
+async function gate() {
+  try { ({ data: { session } } = await sb.auth.getSession()); } catch {}
+  if (!session) return location.replace("/login.html");
+  AUTH.setGuest(false);
+  document.documentElement.classList.remove("gate");
+  acctUI();
+  try {
+    const { data, error } = await sb.rpc("vl_trial_left");
+    if (!error && data != null) setTrial(+data);
+  } catch {}
+}
+// Lượt dùng thử còn lại (mỗi tài khoản 10 lượt)
+const TRIAL = 10; let trialLeft = null;
+function setTrial(n) {
+  trialLeft = n; acctUI();
+  const out = n <= 0;
+  $("go").disabled = out;
+  $("go").textContent = out ? "Đã hết lượt thử" : "Tạo lời nói";
+  if (out) $("err").textContent = `Bạn đã dùng hết ${TRIAL} lượt thử miễn phí. Cảm ơn bạn đã trải nghiệm VoiceLabs!`;
+}
+function acctUI() {
+  const a = $("acct");
+  if (!session) return;
+  const u = session.user, m = u.user_metadata || {}, nm = m.full_name || m.name || u.email || "Tài khoản";
+  const av = m.avatar_url ? `<img src="${esc(m.avatar_url)}" alt="">` : esc(nm.trim()[0].toUpperCase());
+  a.innerHTML = `<div class="who"><span class="av">${av}</span><span title="${esc(u.email || "")}">${esc(nm)}</span></div>${trialLeft != null ? `<span class="quota">Còn ${trialLeft}/${TRIAL} lượt thử</span>` : ""}<button class="ib pill" id="logout" type="button">Đăng xuất</button>`;
+  $("logout").onclick = async () => { try { await sb.auth.signOut(); } catch {} location.replace("/login.html"); };
+}
+sb.auth.onAuthStateChange((ev, s) => {
+  session = s;
+  if (ev === "SIGNED_OUT") location.replace("/login.html");
+  else if (!document.documentElement.classList.contains("gate")) acctUI();
+});
+gate();
+
+const MAX = 5000, KEY = "voicelabs_gemini_key";
+const GEMINI = ["Charon","Kore","Puck","Zephyr","Fenrir","Leda","Orus","Aoede","Callirrhoe","Autonoe","Enceladus","Iapetus","Umbriel","Algieba","Despina","Erinome","Algenib","Rasalgethi","Laomedeia","Achernar","Alnilam","Schedar","Gacrux","Pulcherrima","Achird","Zubenelgenubi","Vindemiatrix","Sadachbia","Sadaltager","Sulafat"];
+const voices = [
+  { id: "HoaiMy", name: "HoaiMy", gender: "Female", locale: "vi-VN" },
+  { id: "NamMinh", name: "NamMinh", gender: "Male", locale: "vi-VN" },
+].concat(GEMINI.map((n) => ({ id: "gemini:" + n, name: n, gender: "", locale: "Google Gemini (cần khóa API)" })));
+
+let items = [], cur = null;
+const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
+const setKey = (k) => { try { k ? localStorage.setItem(KEY, k) : localStorage.removeItem(KEY); } catch {} };
+const t = (s) => { s = Math.floor(s || 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const isG = () => $("voice").value.startsWith("gemini:");
+function keyUI() {
+  $("keybox").hidden = !isG();
+  if (!isG()) return;
+  const k = getKey();
+  $("keytxt").textContent = k ? "Đã có khóa ••••" + k.slice(-4) : "Chưa có khóa Gemini.";
+  $("keybtn").textContent = k ? "Đổi khóa" : "Nhập khóa Gemini";
+}
+const openKey = () => { $("keyerr").textContent = ""; $("keyin").value = ""; $("modal").style.display = "grid"; $("keyin").focus(); };
+$("keybtn").onclick = openKey;
+$("keycancel").onclick = () => { $("modal").style.display = "none"; };
+$("keysave").onclick = () => {
+  const k = $("keyin").value.trim();
+  if (k && !/^[\w.\-]{20,200}$/.test(k)) return $("keyerr").textContent = "Khóa không đúng định dạng. Hãy sao chép nguyên khóa từ Google AI Studio.";
+  setKey(k); $("modal").style.display = "none"; keyUI();
+};
+const vname = (id) => { const v = voices.find((x) => x.id === id); return v ? `${v.name} (${v.locale})` : id; };
+
+(() => {
+  const g = {};
+  voices.forEach((x) => (g[x.locale] ??= []).push(x));
+  $("voice").innerHTML = Object.entries(g).map(([l, a]) =>
+    `<optgroup label="${l}">` + a.map((x) => `<option value="${x.id}">${x.name}${x.gender ? " — " + (x.gender === "Female" ? "Nữ" : "Nam") : ""}</option>`).join("") + `</optgroup>`).join("");
+  $("voice").value = "HoaiMy";
+})();
+function chip() { keyUI(); $("stylebox").hidden = !isG(); $("chip").textContent = vname($("voice").value); }
+$("voice").onchange = chip; chip(); render();
+
+[["rate", "vr", "%"], ["pitch", "vp", " Hz"], ["volume", "vv", "%"]].forEach(([i, o, u]) => {
+  $(i).oninput = () => $(o).textContent = (+$(i).value > 0 ? "+" : "") + $(i).value + u;
+});
+$("reset").onclick = () => { ["rate", "pitch", "volume"].forEach((i) => { $(i).value = 0; $(i).oninput(); }); };
+$("text").maxLength = MAX;
+$("text").oninput = () => $("count").textContent = $("text").value.length.toLocaleString("vi-VN") + " / 5.000";
+
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  $("set").hidden = b.dataset.t !== "set"; $("his").hidden = b.dataset.t !== "his";
+});
+
+$("go").onclick = async () => {
+  const text = $("text").value.trim(); $("err").textContent = "";
+  if (!text) return $("err").textContent = "Hãy nhập văn bản trước.";
+  const body = { text, voice: $("voice").value, rate: +$("rate").value, pitch: +$("pitch").value, volume: +$("volume").value, style: $("style").value };
+  const g = body.voice.startsWith("gemini:");
+  if (g && !getKey()) { openKey(); return $("err").textContent = "Giọng Gemini cần khóa API miễn phí của bạn."; }
+  $("go").disabled = true; $("go").textContent = "Đang tạo…";
+  let q = null;
+  try {
+    const h = { "Content-Type": "application/json" };
+    if (g) h["x-gemini-key"] = getKey();
+    if (session) h["Authorization"] = "Bearer " + session.access_token;
+    const r = await fetch("/api/tts", { method: "POST", headers: h, body: JSON.stringify(body) });
+    if (!r.ok) {
+      let j = {}; try { j = await r.json(); } catch {}
+      let m = j.error || (r.status === 429 ? "Bạn đã tạo quá nhiều lượt. Vui lòng thử lại sau ít phút." : "Lỗi " + r.status);
+      if (j.code === "trial_used") { setTrial(0); return; }
+      if (j.code === "login_required") { location.replace("/login.html"); return; }
+      if (j.code === "edge_unavailable") {
+        $("err").innerHTML = esc(m) + ' <button class="ib pill" id="toG" style="margin-top:8px" type="button">Chuyển sang giọng Gemini</button>';
+        $("toG").onclick = () => { $("voice").value = "gemini:Charon"; chip(); $("err").textContent = ""; if (!getKey()) openKey(); };
+        return;
+      }
+      if (/khóa/i.test(m) && g) openKey();
+      throw new Error(m);
+    }
+    q = r.headers.get("x-trial-remaining");
+    const blob = await r.blob(), id = Date.now().toString(36);
+    items.unshift({ id, url: URL.createObjectURL(blob), ext: g ? "wav" : "mp3", text, voice: body.voice, time: Date.now() });
+    play(items[0]);
+  } catch (e) {
+    $("err").textContent = e.message === "Failed to fetch" ? "Không kết nối được máy chủ, kiểm tra mạng rồi thử lại." : e.message;
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Tạo lời nói";
+    if (q !== null) setTrial(+q); else if (trialLeft === 0) setTrial(0);
+  }
+};
+
+function render() {
+  $("gens").innerHTML = items.slice(0, 10).map((x, i) =>
+    `<div class="gen${x === cur ? " now" : ""}"><button class="ib p" data-p="${i}" aria-label="Phát" type="button">▶</button><div class="t"><b>${esc(x.text)}</b><span>${esc(vname(x.voice))}</span></div><a class="ib" title="Tải xuống" href="${x.url}" download="voicelabs-${x.id}.${x.ext}">⬇</a><button class="ib" title="Xoá" data-d="${i}" type="button">✕</button></div>`).join("");
+  $("histList").innerHTML = items.map((x, i) =>
+    `<div class="hi" data-p="${i}"><b>${esc(x.text.slice(0, 70))}</b><span>${esc(vname(x.voice))} · ${new Date(x.time).toLocaleString("vi-VN")}</span></div>`).join("") || '<span class="empty">Chưa có lịch sử.</span>';
+}
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+document.addEventListener("click", (e) => {
+  const p = e.target.closest("[data-p]"), d = e.target.closest("[data-d]");
+  if (p) play(items[+p.dataset.p]);
+  if (d) { const [x] = items.splice(+d.dataset.d, 1); if (x !== cur) URL.revokeObjectURL(x.url); render(); }
+});
+function play(x) {
+  cur = x; au.src = x.url;
+  $("dl").hidden = false; $("dl").href = x.url; $("dl").download = `voicelabs-${x.id}.${x.ext}`;
+  au.play(); $("pt").textContent = x.text.slice(0, 60); $("ps").textContent = vname(x.voice); render();
+}
+$("pp").onclick = () => au.src && (au.paused ? au.play() : au.pause());
+au.onplay = () => $("pp").textContent = "⏸";
+au.onpause = () => $("pp").textContent = "▶";
+au.ontimeupdate = () => { $("cur").textContent = t(au.currentTime); $("seek").value = au.duration ? au.currentTime / au.duration * 1000 : 0; };
+au.onloadedmetadata = () => $("dur").textContent = t(au.duration);
+$("seek").oninput = () => { if (au.duration) au.currentTime = $("seek").value / 1000 * au.duration; };
+</script>
+</body>
+</html>
