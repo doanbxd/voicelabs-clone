@@ -1,16 +1,17 @@
 // api/tts.js — Vercel Serverless Function: văn bản → giọng đọc.
 // POST /api/tts  { text, voice, rate, pitch, volume, style }
 // Headers: Authorization: Bearer <Supabase JWT>, x-gemini-key (chỉ khi giọng Gemini)
-// Thứ tự (theo bai-hoc-voicelabs.md §2): đăng nhập → còn lượt → giới hạn giờ
-// → tạo audio → CHỈ TRỪ LƯỢT SAU KHI THÀNH CÔNG → trả x-trial-remaining.
+// Thứ tự: đăng nhập → gói Pro còn hạn? → (Pro: còn ký tự tháng; Free: còn lượt thử)
+// → giới hạn giờ → tạo audio → CHỈ TRỪ LƯỢT/KÝ TỰ SAU KHI THÀNH CÔNG.
 //
 // Lưu ý: gói edge-tts khai main là index.ts nên import thẳng bản đã biên dịch
 // 'edge-tts/out/index.js' (import 'edge-tts' lỗi ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING trên Node 24).
 import { tts as edgeTts } from "edge-tts/out/index.js";
-
-const TRIAL_TOTAL = 10;
-const MAX_CHARS = 5000;
-const HOURLY_LIMIT = 20; // giới hạn mềm 20 lượt/giờ/IP (best-effort, xem dưới)
+import {
+  TRIAL_TOTAL, MAX_CHARS, HOURLY_LIMIT, PRO_CHARS_MONTH,
+  SUPABASE_URL, ANON, SERVICE, json, err,
+  verifyUser, trialLeft, trialUse, getSub, subActive, subUsedNow, subUse,
+} from "./_lib.js";
 
 // Giới hạn giờ lưu trong bộ nhớ tiến trình: trên serverless mỗi phiên chạy
 // là một bản sao riêng nên con số này chỉ là best-effort chống bấm liên tục,
@@ -23,82 +24,6 @@ function rateLimited(ip) {
   list.push(now);
   hits.set(ip, list);
   return false;
-}
-
-const env = (k) => process.env[k] || "";
-const SUPABASE_URL = () => env("SUPABASE_URL");
-const ANON = () => env("SUPABASE_ANON_KEY");
-const SERVICE = () => env("SUPABASE_SERVICE_ROLE_KEY");
-
-const json = (res, status, body, extra = {}) => {
-  res.status(status);
-  for (const [k, v] of Object.entries(extra)) res.setHeader(k, v);
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.json(body);
-};
-const err = (res, status, message, code) => json(res, status, { error: message, code });
-
-// 1. Xác thực JWT Supabase: hỏi trực tiếp Auth server, không tự giải mã token.
-async function verifyUser(req) {
-  const auth = req.headers.authorization || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  if (!token) return null;
-  try {
-    const r = await fetch(SUPABASE_URL() + "/auth/v1/user", {
-      headers: { apikey: ANON(), Authorization: "Bearer " + token },
-    });
-    if (!r.ok) return null;
-    const u = await r.json();
-    return u && u.id ? u : null;
-  } catch { return null; }
-}
-
-// 2a. Đọc số lượt còn lại bằng service_role (server-side, không lộ ra client).
-//     Dùng service_role để đọc thẳng bảng trial_usage theo user_id.
-async function trialLeftByServiceRole(userId) {
-  const r = await fetch(
-    `${SUPABASE_URL()}/rest/v1/trial_usage?user_id=eq.${userId}&select=used`,
-    { headers: { apikey: SERVICE(), Authorization: "Bearer " + SERVICE() } }
-  );
-  if (!r.ok) throw new Error("trial_read_failed");
-  const rows = await r.json();
-  return Math.max(0, TRIAL_TOTAL - (rows[0]?.used || 0));
-}
-// 2b. Dự phòng khi chưa đặt service_role: gọi hàm trial_left() bằng JWT của user.
-async function trialLeftByRpc(token) {
-  const r = await fetch(SUPABASE_URL() + "/rest/v1/rpc/trial_left", {
-    method: "POST",
-    headers: { apikey: ANON(), Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: "{}",
-  });
-  if (!r.ok) throw new Error("trial_read_failed");
-  return Math.max(0, TRIAL_TOTAL - (await r.json()));
-}
-async function trialLeft(userId, token) {
-  return SERVICE() ? trialLeftByServiceRole(userId) : trialLeftByRpc(token);
-}
-
-// 3. CHỈ GỌI SAU KHI TẠO AUDIO THÀNH CÔNG. Trả số lượt còn lại.
-async function trialUse(userId, token, leftBefore) {
-  if (SERVICE()) {
-    const used = TRIAL_TOTAL - leftBefore + 1;
-    await fetch(SUPABASE_URL() + "/rest/v1/trial_usage", {
-      method: "POST",
-      headers: {
-        apikey: SERVICE(), Authorization: "Bearer " + SERVICE(),
-        "Content-Type": "application/json", Prefer: "resolution=merge-duplicates",
-      },
-      body: JSON.stringify({ user_id: userId, used, updated_at: new Date().toISOString() }),
-    });
-    return Math.max(0, TRIAL_TOTAL - used);
-  }
-  const r = await fetch(SUPABASE_URL() + "/rest/v1/rpc/trial_use", {
-    method: "POST",
-    headers: { apikey: ANON(), Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: "{}",
-  });
-  if (!r.ok) throw new Error("trial_use_failed");
-  return Math.max(0, await r.json());
 }
 
 // Gemini TTS trả PCM thô (24kHz, 16-bit, mono) → bọc thành WAV để trình duyệt phát/tải được.
@@ -159,10 +84,23 @@ export default async function handler(req, res) {
   const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").toString().split(",")[0].trim();
   if (rateLimited(ip)) return err(res, 429, "Bạn đã tạo quá nhiều lượt. Vui lòng thử lại sau ít phút.", "rate_limited");
 
-  let left;
-  try { left = await trialLeft(user.id, token); }
-  catch { return err(res, 500, "Không kiểm tra được lượt thử, thử lại sau.", "trial_check_failed"); }
-  if (left <= 0) return err(res, 402, "Bạn đã dùng hết 10 lượt thử miễn phí. Cảm ơn bạn đã trải nghiệm Đoàn Voice AI!", "trial_used");
+  // Gói Pro theo tháng: còn hạn thì dùng ký tự tháng, không trừ lượt thử.
+  // Hết hạn thì tự về gói Miễn phí.
+  let sub = null;
+  try { sub = await getSub(user.id); } catch { sub = null; }
+  const pro = subActive(sub);
+  let left = null, usedNow = 0, charsLimit = PRO_CHARS_MONTH;
+  if (pro) {
+    usedNow = subUsedNow(sub);
+    charsLimit = sub.chars_limit || PRO_CHARS_MONTH;
+    if (usedNow + text.length > charsLimit) {
+      return err(res, 402, `Bạn đã dùng hết ${charsLimit.toLocaleString("vi-VN")} ký tự của gói Pro tháng này. Gói tự làm mới vào chu kỳ sau, hoặc liên hệ để gia hạn sớm.`, "chars_used");
+    }
+  } else {
+    try { left = await trialLeft(user.id, token); }
+    catch { return err(res, 500, "Không kiểm tra được lượt thử, thử lại sau.", "trial_check_failed"); }
+    if (left <= 0) return err(res, 402, "Bạn đã dùng hết 10 lượt thử miễn phí. Nâng cấp gói Pro 99.000đ/tháng để dùng tiếp không giới hạn lượt.", "trial_used");
+  }
 
   const voice = String(body.voice || "HoaiMy");
   const rate = Number(body.rate) || 0, pitch = Number(body.pitch) || 0, volume = Number(body.volume) || 0;
@@ -190,10 +128,7 @@ export default async function handler(req, res) {
   } catch (e) {
     const m = String(e?.message || e);
     console.error("tts failed", voice, m);
-    // LỖI BÁO SAI ĐÃ SỬA 28/11: trước đây mọi lỗi chứa "key"/401/403 đều bị
-    // báo thành "Khóa Gemini chưa đúng", kể cả khi anh chọn HoaiMy/NamMinh
-    // (không cần khóa Gemini). Giờ chỉ giọng Gemini mới báo lỗi khóa;
-    // giọng Edge báo đúng là giọng chuẩn tạm lỗi, kèm lý do thật để kiểm tra.
+    // Chỉ giọng Gemini mới báo lỗi khóa; giọng Edge báo đúng lỗi thật.
     if (voice.startsWith("gemini:") && /khóa|key|API key|401|403/i.test(m)) {
       return err(res, 400, "Khóa Gemini chưa đúng. Kiểm tra lại khóa rồi thử lại.", "bad_gemini_key");
     }
@@ -203,14 +138,24 @@ export default async function handler(req, res) {
     return err(res, 502, "Giọng đọc chuẩn tạm không dùng được (" + m.slice(0, 120) + "). Thử lại hoặc chuyển sang giọng Gemini.", "edge_unavailable");
   }
 
-  // Thành công mới trừ lượt.
-  let remaining = left - 1;
-  try { remaining = await trialUse(user.id, token, left); } catch { /* trừ lượt lỗi thì vẫn trả audio, lượt sẽ lệch 1 — ghi log server */ console.error("trial_use failed for", user.id); }
+  // Thành công mới trừ lượt (Free) hoặc cộng ký tự (Pro).
+  let extra = { "x-plan": pro ? "pro" : "free" };
+  if (pro) {
+    try {
+      const charsLeft = await subUse(user.id, sub, text.length);
+      extra["x-chars-remaining"] = String(charsLeft);
+    } catch { console.error("sub_use failed for", user.id); }
+  } else {
+    try {
+      const remaining = await trialUse(user.id, token, left);
+      extra["x-trial-remaining"] = String(remaining);
+    } catch { console.error("trial_use failed for", user.id); }
+  }
 
   res.status(200);
   res.setHeader("Content-Type", audio.type);
   res.setHeader("Content-Disposition", `attachment; filename="doan-voice-ai.${audio.ext}"`);
-  res.setHeader("x-trial-remaining", String(remaining));
+  for (const [k, v] of Object.entries(extra)) res.setHeader(k, v);
   res.setHeader("Cache-Control", "no-store");
   res.send(audio.buffer);
 }

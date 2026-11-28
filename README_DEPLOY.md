@@ -32,9 +32,19 @@ Kiểm tra lại, theo thứ tự:
 3. Mở `/app.html` — dán văn bản, chọn HoaiMy, bấm **Tạo lời nói**, nghe + tải mp3 về. Header hiện "Còn 9/10 lượt thử".
 4. Chọn giọng Gemini (vd Charon), dán khóa Gemini miễn phí lấy tại `aistudio.google.com/apikey`, bấm tạo — tải file wav về.
 
+## Bước 4 — Gói Pro theo tháng (99.000đ/tháng, giá nháp — đổi 1 số ở `api/_lib.js` là xong)
+
+1. Supabase → **SQL Editor** → New query → dán toàn bộ file `supabase/schema-goi-thang.sql` → Run. (Tạo bảng `subscriptions`; chỉ server đọc/ghi bằng service_role.)
+2. Khách chuyển 99.000đ, nội dung ghi email đăng ký → anh tìm `user_id` của khách:
+   `select id, email from auth.users where email = 'khach@example.com';`
+3. Kích hoạt / gia hạn 30 ngày (câu lệnh mẫu đầy đủ trong file `schema-goi-thang.sql`):
+   `insert into public.subscriptions(user_id, plan, expires_at, chars_used, chars_limit, period_start) values ('<user_id>', 'pro', now() + interval '30 days', 0, 200000, now()) on conflict (user_id) do update set plan='pro', expires_at = greatest(public.subscriptions.expires_at, now()) + interval '30 days', chars_used=0, chars_limit=200000, period_start=now(), updated_at=now();`
+4. Kiểm tra: đăng nhập bằng tài khoản khách → `/app.html` hiện "Gói Pro · còn 200.000 ký tự · đến <ngày hết hạn>".
+5. Còn thiếu để bán thật: **số tài khoản + tên ngân hàng của anh để in mã VietQR** trong bảng giá và hộp thoại Nâng cấp (hiện chỉ ghi "liên hệ Zalo 0909 889 678"). SePay tự động kích hoạt sau khi chuyển khoản thì làm sau (mẫu đã có ở ChotAI).
+
 ## Lưu ý
 
-- Lượt thử chỉ trừ **sau khi tạo audio thành công** (xem `api/tts.js`).
+- Lượt thử chỉ trừ **sau khi tạo audio thành công** (xem `api/tts.js`); ký tự Pro cũng chỉ cộng sau khi thành công.
 - Khóa Gemini của khách chỉ lưu trong localStorage máy khách (`doanvoiceai_gemini_key`), server không lưu.
 - Giới hạn 20 lượt/giờ/IP trong `api/tts.js` là giới hạn mềm lưu trong bộ nhớ tiến trình (best-effort trên serverless); lượt chính thức đếm trong database.
-- Chưa có thanh toán: hết 10 lượt thì app chỉ báo hết lượt. Muốn bán thêm lượt thì thêm gói + VietQR/SePay sau.
+- Gói Pro hết hạn thì tự về gói Miễn phí (còn lượt thử thì dùng tiếp, hết thì báo nâng cấp).

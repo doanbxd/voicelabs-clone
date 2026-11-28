@@ -72,8 +72,8 @@ footer .seek{flex:1;display:flex;align-items:center;gap:10px;color:var(--mute);f
 footer input[type=range]{accent-color:var(--peach)}
 .err{color:var(--err);font-size:14px;margin-top:8px}
 .empty{color:var(--mute)}
-#modal{position:fixed;inset:0;background:rgba(21,24,14,.5);display:none;place-items:center;z-index:9}
-#modal .box{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;width:min(480px,92vw);border-top:6px solid var(--lime)}
+#modal,#upModal{position:fixed;inset:0;background:rgba(21,24,14,.5);display:none;place-items:center;z-index:9}
+#modal .box,#upModal .box{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;width:min(480px,92vw);border-top:6px solid var(--lime)}
 #modal a{color:var(--olive);font-weight:600}
 #keyin{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
 @media(max-width:1000px){
@@ -157,6 +157,22 @@ footer input[type=range]{accent-color:var(--peach)}
   <p style="color:var(--mute);font-size:12.5px;margin:10px 0">Khóa chỉ lưu trong trình duyệt của bạn, chỉ dùng để gọi Google khi bạn bấm tạo giọng. Để trống rồi bấm Lưu để xoá khóa.</p>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="ib pill" id="keycancel" type="button">Đóng</button><button class="go" id="keysave" type="button">Lưu</button></div>
 </div></div>
+<div id="upModal"><div class="box">
+  <h3 style="margin:0 0 10px">Nâng cấp gói Pro — 99.000đ/tháng</h3>
+  <ul style="padding-left:20px;margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.7">
+    <li>200.000 ký tự mỗi tháng, không giới hạn lượt tạo</li>
+    <li>Đủ 32 giọng: HoaiMy, NamMinh và 30 giọng Gemini</li>
+    <li>Tối đa 5.000 ký tự mỗi lần, tải mp3 / wav</li>
+    <li>Hạn 30 ngày từ ngày kích hoạt, hết hạn tự về gói Miễn phí</li>
+  </ul>
+  <p style="font-size:14px;line-height:1.7;margin:0 0 6px"><b>Cách mua:</b></p>
+  <ol style="padding-left:20px;margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.7">
+    <li>Chuyển <b>99.000đ</b> qua VietQR (mã QR đang cập nhật — liên hệ Zalo để lấy số tài khoản).</li>
+    <li>Nội dung chuyển khoản ghi đúng <b>email đăng ký</b> của bạn.</li>
+    <li>Gửi bill qua Zalo <b>0909 889 678</b>, tài khoản được kích hoạt Pro trong ngày.</li>
+  </ol>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="ib pill" id="upcancel" type="button">Đóng</button></div>
+</div></div>
 <audio id="au"></audio>
 
 <script>
@@ -172,33 +188,59 @@ if (!AUTH.isConfigured()) {
 }
 const sb = AUTH.client();
 
+// Gói hiện tại (Miễn phí / Pro theo tháng) — nguồn thật duy nhất là /api/plan.
+// (Trước đây app gọi sb.rpc("vl_trial_left") nhưng hàm đó không tồn tại trong
+// schema.sql nên số lượt còn lại không bao giờ hiện — đã sửa bằng /api/plan.)
+let plan = { plan: "free", price: 99000, trials_left: null, chars_used: 0, chars_limit: 0, expires_at: null };
+async function loadPlan() {
+  try {
+    const r = await fetch("/api/plan", { headers: { Authorization: "Bearer " + session.access_token } });
+    if (!r.ok) return;
+    setPlan(await r.json());
+  } catch {}
+}
+function setPlan(p) {
+  plan = p;
+  if (plan.plan === "pro") { $("go").disabled = false; $("go").textContent = "Tạo lời nói"; }
+  else if (plan.trials_left != null) setTrial(plan.trials_left);
+  acctUI();
+}
 async function gate() {
   try { ({ data: { session } } = await sb.auth.getSession()); } catch {}
   if (!session) return location.replace("/login.html");
   AUTH.setGuest(false);
   document.documentElement.classList.remove("gate");
   acctUI();
-  try {
-    const { data, error } = await sb.rpc("vl_trial_left");
-    if (!error && data != null) setTrial(+data);
-  } catch {}
+  loadPlan();
 }
-// Lượt dùng thử còn lại (mỗi tài khoản 10 lượt)
-const TRIAL = 10; let trialLeft = null;
+// Gói Miễn phí: mỗi tài khoản 10 lượt thử. Gói Pro: 200.000 ký tự/tháng, không giới hạn lượt.
+const TRIAL = 10;
 function setTrial(n) {
-  trialLeft = n; acctUI();
+  plan.trials_left = n;
   const out = n <= 0;
   $("go").disabled = out;
   $("go").textContent = out ? "Đã hết lượt thử" : "Tạo lời nói";
-  if (out) $("err").textContent = `Bạn đã dùng hết ${TRIAL} lượt thử miễn phí. Cảm ơn bạn đã trải nghiệm Đoàn Voice AI!`;
+  if (out) $("err").textContent = `Bạn đã dùng hết ${TRIAL} lượt thử miễn phí. Nâng cấp gói Pro để dùng tiếp.`;
+  acctUI();
+}
+function planText() {
+  if (plan.plan === "pro") {
+    const left = Math.max(0, (plan.chars_limit || 0) - (plan.chars_used || 0));
+    const exp = plan.expires_at ? new Date(plan.expires_at).toLocaleDateString("vi-VN") : "";
+    return `Gói Pro · còn ${left.toLocaleString("vi-VN")} ký tự · đến ${exp}`;
+  }
+  if (plan.trials_left != null) return `Còn ${plan.trials_left}/${TRIAL} lượt thử`;
+  return "";
 }
 function acctUI() {
   const a = $("acct");
   if (!session) return;
   const u = session.user, m = u.user_metadata || {}, nm = m.full_name || m.name || u.email || "Tài khoản";
   const av = m.avatar_url ? `<img src="${esc(m.avatar_url)}" alt="">` : esc(nm.trim()[0].toUpperCase());
-  a.innerHTML = `<div class="who"><span class="av">${av}</span><span title="${esc(u.email || "")}">${esc(nm)}</span></div>${trialLeft != null ? `<span class="quota">Còn ${trialLeft}/${TRIAL} lượt thử</span>` : ""}<button class="ib pill" id="logout" type="button">Đăng xuất</button>`;
+  const up = plan.plan === "pro" ? "" : `<button class="ib pill" id="upbtn" type="button">Nâng cấp Pro</button>`;
+  a.innerHTML = `<div class="who"><span class="av">${av}</span><span title="${esc(u.email || "")}">${esc(nm)}</span></div><span class="quota">${esc(planText())}</span>${up}<button class="ib pill" id="logout" type="button">Đăng xuất</button>`;
   $("logout").onclick = async () => { try { await sb.auth.signOut(); } catch {} location.replace("/login.html"); };
+  const upb = $("upbtn"); if (upb) upb.onclick = () => { $("upModal").style.display = "grid"; };
 }
 sb.auth.onAuthStateChange((ev, s) => {
   session = s;
@@ -229,6 +271,7 @@ function keyUI() {
 const openKey = () => { $("keyerr").textContent = ""; $("keyin").value = ""; $("modal").style.display = "grid"; $("keyin").focus(); };
 $("keybtn").onclick = openKey;
 $("keycancel").onclick = () => { $("modal").style.display = "none"; };
+$("upcancel").onclick = () => { $("upModal").style.display = "none"; };
 $("keysave").onclick = () => {
   const k = $("keyin").value.trim();
   if (k && !/^[\w.\-]{20,200}$/.test(k)) return $("keyerr").textContent = "Khóa không đúng định dạng. Hãy sao chép nguyên khóa từ Google AI Studio.";
@@ -274,7 +317,8 @@ $("go").onclick = async () => {
     if (!r.ok) {
       let j = {}; try { j = await r.json(); } catch {}
       let m = j.error || (r.status === 429 ? "Bạn đã tạo quá nhiều lượt. Vui lòng thử lại sau ít phút." : "Lỗi " + r.status);
-      if (j.code === "trial_used") { setTrial(0); return; }
+      if (j.code === "trial_used") { setTrial(0); $("upModal").style.display = "grid"; return; }
+      if (j.code === "chars_used") { $("err").textContent = m; loadPlan(); $("upModal").style.display = "grid"; return; }
       if (j.code === "login_required") { location.replace("/login.html"); return; }
       if (j.code === "edge_unavailable") {
         $("err").innerHTML = esc(m) + ' <button class="ib pill" id="toG" style="margin-top:8px" type="button">Chuyển sang giọng Gemini</button>';
@@ -291,8 +335,9 @@ $("go").onclick = async () => {
   } catch (e) {
     $("err").textContent = e.message === "Failed to fetch" ? "Không kết nối được máy chủ, kiểm tra mạng rồi thử lại." : e.message;
   } finally {
-    $("go").disabled = false; $("go").textContent = "Tạo lời nói";
-    if (q !== null) setTrial(+q); else if (trialLeft === 0) setTrial(0);
+    if (plan.plan === "pro") { $("go").disabled = false; $("go").textContent = "Tạo lời nói"; loadPlan(); }
+    else if (q !== null) setTrial(+q);
+    else { $("go").disabled = false; $("go").textContent = "Tạo lời nói"; }
   }
 };
 
