@@ -143,7 +143,7 @@ button,input{font:inherit}
     <div class="or">hoặc dùng email</div>
     <form id="f" novalidate autocomplete="off">
       <div class="field"><input id="email" name="vl-email" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email" required></div>
-      <div class="field"><input id="pw" name="vl-pass" type="password" autocomplete="new-password" placeholder="Mật khẩu (ít nhất 6 ký tự)" aria-label="Mật khẩu" minlength="6"><button type="button" class="eye" id="eye">Hiện</button></div>
+      <div class="field"><input id="pw" name="vl-pass" type="password" autocomplete="new-password" placeholder="Mật khẩu (ít nhất 8 ký tự)" aria-label="Mật khẩu" minlength="8"><button type="button" class="eye" id="eye">Hiện</button></div>
       <label class="remember"><input type="checkbox" id="remember" checked> Nhớ tài khoản trên máy này</label>
       <div class="row">
         <button class="btn main" id="login" type="submit">Đăng nhập</button>
@@ -191,7 +191,7 @@ const vi = (e) => {
   const m = (e && e.message) || String(e);
   if (VI[m]) return VI[m];
   if (/rate limit|too many/i.test(m)) return "Bạn thao tác quá nhanh hoặc đã gửi quá nhiều email. Vui lòng thử lại sau ít phút.";
-  if (/at least 6/i.test(m)) return "Mật khẩu cần ít nhất 6 ký tự.";
+  if (/at least 6/i.test(m)) return "Mật khẩu cần ít nhất 8 ký tự.";
   if (/fetch/i.test(m)) return "Không kết nối được, kiểm tra mạng rồi thử lại.";
   return m;
 };
@@ -199,7 +199,7 @@ const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 function read(needPw) {
   const email = $("email").value.trim(), pw = $("pw").value;
   if (!okEmail(email)) { $("email").focus(); say("Hãy nhập email hợp lệ."); return null; }
-  if (needPw && pw.length < 6) { $("pw").focus(); say("Mật khẩu cần ít nhất 6 ký tự."); return null; }
+  if (needPw && pw.length < 8) { $("pw").focus(); say("Mật khẩu cần ít nhất 8 ký tự."); return null; }
   A.setRemember($("remember").checked);
   return { email, pw };
 }
