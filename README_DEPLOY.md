@@ -34,7 +34,7 @@ Kiểm tra lại, theo thứ tự:
 
 ## Bước 4 — Gói Pro theo tháng (99.000đ/tháng, giá nháp — đổi 1 số ở `api/_lib.js` là xong)
 
-1. Supabase → **SQL Editor** → New query → dán toàn bộ file `supabase/schema-goi-thang.sql` → Run. (Tạo bảng `subscriptions`; chỉ server đọc/ghi bằng service_role.)
+1. Bảng `subscriptions` thật trên Supabase gồm `user_id, plan, status, period_start, period_end, paypal_subscription_id, updated_at`; code đọc/ghi đúng các cột này (`period_end` = ngày hết hạn), không cần chạy SQL để kích hoạt gói. Muốn đếm ký tự Pro bền vững theo tháng thì chạy 3 dòng `alter table ... add column if not exists chars_used/chars_limit/expires_at` trong `supabase/schema-goi-thang.sql` (an toàn, không xóa dữ liệu); code tự dùng khi đã có cột.
 2. Khách chuyển 99.000đ, nội dung ghi email đăng ký → anh đăng nhập app bằng email quản trị
    (mặc định `doan.bxd@gmail.com`, đổi bằng biến môi trường `ADMIN_EMAILS` trên Vercel),
    mở mục **Cài đặt** trong app, khối **Quản trị — kích hoạt gói Pro**: nhập email khách,
@@ -50,3 +50,4 @@ Kiểm tra lại, theo thứ tự:
 - Khóa Gemini của khách chỉ lưu trong localStorage máy khách (`doanvoiceai_gemini_key`), server không lưu.
 - Giới hạn 20 lượt/giờ/IP trong `api/tts.js` là giới hạn mềm lưu trong bộ nhớ tiến trình (best-effort trên serverless); lượt chính thức đếm trong database.
 - Gói Pro hết hạn thì tự về gói Miễn phí (còn lượt thử thì dùng tiếp, hết thì báo nâng cấp).
+- Giọng Edge dùng gói `node-edge-tts` (máy chủ mới `api.msedgeservices.com` + khóa Sec-MS-GEC v2); máy chủ cũ `speech.platform.bing.com` đã bị Microsoft chặn 403 từ 10/2026 nên gói `edge-tts` cũ không còn tạo được giọng.

@@ -1,31 +1,28 @@
 -- schema-goi-thang.sql — Gói Pro theo tháng của Đoàn Voice AI (Supabase / Postgres).
--- Chạy trong Supabase Dashboard → SQL Editor → New query, dán toàn bộ file rồi Run.
--- Chỉ cần chạy 1 lần (sau khi đã chạy schema.sql). Bảng chỉ server đọc/ghi bằng
--- service_role (api/tts.js, api/plan.js); không có policy cho user đọc trực tiếp.
+--
+-- BẢNG THẬT trên Supabase project voicelabs-clone (kiểm 17/12/2026):
+--   public.subscriptions(user_id, plan, status, period_start, period_end,
+--                        paypal_subscription_id, updated_at)
+-- Code (api/_lib.js, api/admin.js) đọc/ghi đúng các cột thật này:
+-- period_end là ngày hết hạn, status = 'active' khi gói đang chạy.
+-- KHÔNG cần chạy file này để kích hoạt gói.
 --
 -- Gói Pro (GIÁ NHÁP 28/11, anh chưa chốt): 99.000đ/tháng, 200.000 ký tự/tháng,
 -- tối đa 5.000 ký tự/lần, hạn 30 ngày từ ngày kích hoạt. Hết hạn tự về gói Miễn phí.
-
-create table if not exists public.subscriptions (
-  user_id uuid primary key references auth.users on delete cascade,
-  plan text not null default 'pro',
-  expires_at timestamptz not null,
-  chars_used int not null default 0,
-  chars_limit int not null default 200000,
-  period_start timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-alter table public.subscriptions enable row level security;
--- Không tạo policy: không ai đọc/ghi bảng trực tiếp, chỉ server qua service_role.
-
--- ── Tìm user_id của khách theo email (để kích hoạt) ──────────────────────────
--- select id, email from auth.users where email = 'khach@example.com';
-
--- ── Kích hoạt / gia hạn Pro 30 ngày cho 1 khách (anh chạy sau khi khách chuyển khoản) ──
--- insert into public.subscriptions(user_id, plan, expires_at, chars_used, chars_limit, period_start)
--- values ('<user_id của khách>', 'pro', now() + interval '30 days', 0, 200000, now())
--- on conflict (user_id) do update set plan = 'pro',
---   expires_at = greatest(public.subscriptions.expires_at, now()) + interval '30 days',
---   chars_used = 0, chars_limit = 200000, period_start = now(), updated_at = now();
--- (Ghi chú: khách còn hạn thì cộng thêm 30 ngày từ ngày hết hạn cũ; khách hết hạn thì tính từ hôm nay.)
+--
+-- ── Tùy chọn: bổ sung cột đếm ký tự (an toàn, không xóa dữ liệu) ─────────────
+-- Chạy trong Supabase Dashboard → SQL Editor → New query, dán 3 dòng dưới rồi Run.
+-- Sau khi chạy, code tự dùng chars_used/chars_limit để đếm ký tự Pro theo tháng;
+-- chưa chạy thì gói vẫn kích hoạt/hết hạn đúng, chỉ chưa đếm ký tự bền vững.
+--
+-- alter table public.subscriptions add column if not exists chars_used int not null default 0;
+-- alter table public.subscriptions add column if not exists chars_limit int not null default 200000;
+-- alter table public.subscriptions add column if not exists expires_at timestamptz;
+--
+-- ── Kích hoạt tay bằng SQL (khi không dùng nút quản trị trong app) ───────────
+-- Tìm user_id của khách:  select id, email from auth.users where email = 'khach@example.com';
+-- insert into public.subscriptions(user_id, plan, status, period_start, period_end, updated_at)
+-- values ('<user_id của khách>', 'pro', 'active', now(), now() + interval '30 days', now())
+-- on conflict (user_id) do update set plan = 'pro', status = 'active',
+--   period_end = greatest(public.subscriptions.period_end, now()) + interval '30 days',
+--   updated_at = now();

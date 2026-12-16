@@ -4,9 +4,10 @@
 // Thứ tự: đăng nhập → gói Pro còn hạn? → (Pro: còn ký tự tháng; Free: còn lượt thử)
 // → giới hạn giờ → tạo audio → CHỈ TRỪ LƯỢT/KÝ TỰ SAU KHI THÀNH CÔNG.
 //
-// Lưu ý: gói edge-tts khai main là index.ts nên import thẳng bản đã biên dịch
-// 'edge-tts/out/index.js' (import 'edge-tts' lỗi ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING trên Node 24).
-import { tts as edgeTts } from "edge-tts/out/index.js";
+// Giọng Edge qua node-edge-tts: máy chủ cũ speech.platform.bing.com đã bị
+// Microsoft chặn 403 từ 10/2026; gói này dùng máy chủ mới
+// api.msedgeservices.com + khóa Sec-MS-GEC v2 (kiểm thật 17/12/2026).
+import { EdgeTTS } from "node-edge-tts";
 import {
   TRIAL_TOTAL, MAX_CHARS, HOURLY_LIMIT, PRO_CHARS_MONTH,
   SUPABASE_URL, ANON, SERVICE, json, err,
@@ -124,14 +125,28 @@ export default async function handler(req, res) {
       const edgeVoice = EDGE_VOICES[voice];
       // Edge TTS qua WebSocket đôi khi lỗi thoáng qua (đặc biệt trên serverless):
       // thử lại 1 lần trước khi báo lỗi, để không mất lượt vì lỗi mạng nhất thời.
+      const makeEdge = async () => {
+        const engine = new EdgeTTS({
+          voice: edgeVoice, lang: "vi-VN",
+          rate: pct(rate), pitch: pitch ? hz(pitch) : "default", volume: pct(volume),
+          timeout: 60000,
+        });
+        const chunks = [];
+        for await (const chunk of engine.streamAudio(text)) {
+          if (Buffer.isBuffer(chunk)) chunks.push(chunk);
+        }
+        const buf = Buffer.concat(chunks);
+        if (!buf.length) throw new Error("Edge TTS không trả audio.");
+        return buf;
+      };
       let buf;
       try {
-        buf = await edgeTts(text, { voice: edgeVoice, rate: pct(rate), pitch: hz(pitch), volume: pct(volume) });
+        buf = await makeEdge();
       } catch (e1) {
         console.error("tts edge retrying", edgeVoice, String(e1?.message || e1));
-        buf = await edgeTts(text, { voice: edgeVoice, rate: pct(rate), pitch: hz(pitch), volume: pct(volume) });
+        buf = await makeEdge();
       }
-      audio = { buffer: Buffer.from(buf), type: "audio/mpeg", ext: "mp3" };
+      audio = { buffer: buf, type: "audio/mpeg", ext: "mp3" };
     }
   } catch (e) {
     const m = String(e?.message || e);

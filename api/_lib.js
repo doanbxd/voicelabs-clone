@@ -93,20 +93,50 @@ export async function trialUse(userId, token, leftBefore) {
   return Math.max(0, await r.json());
 }
 
-// 4. Gói Pro theo tháng (bảng public.subscriptions, xem supabase/schema-goi-thang.sql).
-//    Chỉ service_role đọc/ghi bảng này; chưa đặt service_role thì coi như không có gói Pro.
+// 4. Gói Pro theo tháng (bảng public.subscriptions).
+//    Bảng THẬT trên Supabase (kiểm 17/12/2026): user_id, plan, status,
+//    period_start, period_end, paypal_subscription_id, updated_at.
+//    Code đọc/ghi đúng các cột thật này (period_end = ngày hết hạn).
+//    Nếu sau này bổ sung cột chars_used/chars_limit/expires_at bằng SQL
+//    trong supabase/schema-goi-thang.sql thì code tự dùng thêm để đếm ký tự;
+//    chưa có các cột đó thì gói vẫn kích hoạt/hết hạn đúng, chỉ chưa đếm
+//    ký tự bền vững theo tháng. Chỉ service_role đọc/ghi bảng này.
+function normalizeSub(row) {
+  if (!row) return null;
+  return {
+    plan: row.plan,
+    status: row.status || null,
+    period_start: row.period_start || null,
+    period_end: row.period_end || row.expires_at || null,
+    expires_at: row.period_end || row.expires_at || null,
+    chars_used: typeof row.chars_used === "number" ? row.chars_used : null,
+    chars_limit: row.chars_limit || PRO_CHARS_MONTH,
+    has_chars: Object.prototype.hasOwnProperty.call(row, "chars_used"),
+  };
+}
 export async function getSub(userId) {
   if (!SERVICE()) return null;
-  const r = await fetch(
-    `${SUPABASE_URL()}/rest/v1/subscriptions?user_id=eq.${userId}&select=plan,expires_at,chars_used,chars_limit,period_start`,
-    { headers: { apikey: SERVICE(), Authorization: "Bearer " + SERVICE() } }
-  );
-  if (!r.ok) return null;
-  const rows = await r.json();
-  return rows[0] || null;
+  const headers = { apikey: SERVICE(), Authorization: "Bearer " + SERVICE() };
+  // Thử đọc cả cột ký tự (nếu đã bổ sung); bảng thật chưa có thì đọc cột thật.
+  for (const cols of [
+    "plan,status,period_start,period_end,expires_at,chars_used,chars_limit",
+    "plan,status,period_start,period_end",
+  ]) {
+    const r = await fetch(
+      `${SUPABASE_URL()}/rest/v1/subscriptions?user_id=eq.${userId}&select=${cols}`,
+      { headers }
+    );
+    if (r.ok) {
+      const rows = await r.json();
+      return normalizeSub(rows[0] || null);
+    }
+  }
+  return null;
 }
 export function subActive(sub) {
-  return !!sub && sub.plan === "pro" && new Date(sub.expires_at).getTime() > Date.now();
+  if (!sub || sub.plan !== "pro") return false;
+  if (sub.status && !["active", "trialing"].includes(String(sub.status).toLowerCase())) return false;
+  return new Date(sub.expires_at).getTime() > Date.now();
 }
 // Số ký tự đã dùng trong chu kỳ hiện tại: tự reset mỗi 30 ngày nếu gói còn hạn nhiều tháng.
 export function subUsedNow(sub) {
@@ -118,17 +148,26 @@ export function subUsedNow(sub) {
 export async function subUse(userId, sub, addChars) {
   const reset = Date.now() - new Date(sub.period_start || 0).getTime() >= PRO_DAYS * 86400_000;
   const used = (reset ? 0 : (sub.chars_used || 0)) + addChars;
-  await fetch(`${SUPABASE_URL()}/rest/v1/subscriptions?user_id=eq.${userId}`, {
-    method: "PATCH",
-    headers: {
-      apikey: SERVICE(), Authorization: "Bearer " + SERVICE(),
-      "Content-Type": "application/json", Prefer: "return=minimal",
-    },
-    body: JSON.stringify({
-      chars_used: used,
-      period_start: reset ? new Date().toISOString() : sub.period_start,
-      updated_at: new Date().toISOString(),
-    }),
+  const headers = {
+    apikey: SERVICE(), Authorization: "Bearer " + SERVICE(),
+    "Content-Type": "application/json", Prefer: "return=minimal",
+  };
+  const url = `${SUPABASE_URL()}/rest/v1/subscriptions?user_id=eq.${userId}`;
+  if (sub.has_chars) {
+    const r = await fetch(url, {
+      method: "PATCH", headers,
+      body: JSON.stringify({
+        chars_used: used,
+        period_start: reset ? new Date().toISOString() : sub.period_start,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+    if (r.ok) return (sub.chars_limit || PRO_CHARS_MONTH) - used;
+  }
+  // Bảng thật chưa có cột ký tự: chỉ ghi dấu hoạt động, không làm hỏng lượt tạo giọng.
+  await fetch(url, {
+    method: "PATCH", headers,
+    body: JSON.stringify({ updated_at: new Date().toISOString() }),
   });
   return (sub.chars_limit || PRO_CHARS_MONTH) - used;
 }

@@ -78,14 +78,22 @@ export default async function handler(req, res) {
       // Gia hạn sớm cộng tiếp từ hạn cũ, hết hạn thì tính từ hôm nay.
       const base = stillActive ? new Date(sub.expires_at).getTime() : now;
       const expires = new Date(base + months * PRO_DAYS * 86400_000).toISOString();
+      // Ghi đúng cột của bảng thật: status + period_start/period_end.
+      // Chỉ ghi thêm cột ký tự khi bảng đã có các cột đó (sub.has_chars).
       const row = {
         user_id: target.id,
         plan: "pro",
-        expires_at: expires,
-        chars_used: stillActive ? sub.chars_used || 0 : 0,
-        chars_limit: PRO_CHARS_MONTH,
+        status: "active",
         period_start: stillActive && sub.period_start ? sub.period_start : new Date(now).toISOString(),
+        period_end: expires,
         updated_at: new Date(now).toISOString(),
+        ...(sub && sub.has_chars
+          ? {
+              expires_at: expires,
+              chars_used: stillActive ? sub.chars_used || 0 : 0,
+              chars_limit: PRO_CHARS_MONTH,
+            }
+          : {}),
       };
       const r = await fetch(SUPABASE_URL() + "/rest/v1/subscriptions", {
         method: "POST",
@@ -93,7 +101,8 @@ export default async function handler(req, res) {
         body: JSON.stringify(row),
       });
       if (!r.ok) throw new Error("sub_upsert_failed_" + r.status);
-      const saved = (await r.json())[0] || row;
+      const savedRaw = (await r.json())[0] || row;
+      const saved = { ...savedRaw, expires_at: savedRaw.period_end || savedRaw.expires_at || expires };
       console.log("admin activate", user.email, "->", target.email, months, "thang, den", expires);
       return json(res, 200, { ...subView(target.email, saved), months_added: months });
     }
