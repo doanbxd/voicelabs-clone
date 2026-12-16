@@ -1,1 +1,14 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/tts.js":{"maxDuration":60}}}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/tts.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/og-voice-20261216.jpg",
+      "destination": "/api/og"
+    }
+  ]
+}
