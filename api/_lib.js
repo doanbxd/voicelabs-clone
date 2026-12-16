@@ -11,6 +11,14 @@ export const PRO_CHARS_MONTH = 200000;
 export const PRO_DAYS = 30;
 
 export const env = (k) => process.env[k] || "";
+// Tài khoản quản trị: đặt ADMIN_EMAILS trên Vercel (nhiều email cách nhau dấu phẩy);
+// chưa đặt thì mặc định email của anh Đoàn. Kiểm phía máy chủ, không tin giao diện.
+export function isAdmin(user) {
+  if (!user || !user.email) return false;
+  const list = (env("ADMIN_EMAILS") || "doan.bxd@gmail.com")
+    .split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return list.includes(String(user.email).toLowerCase());
+}
 export const SUPABASE_URL = () => env("SUPABASE_URL");
 export const ANON = () => env("SUPABASE_ANON_KEY");
 export const SERVICE = () => env("SUPABASE_SERVICE_ROLE_KEY");

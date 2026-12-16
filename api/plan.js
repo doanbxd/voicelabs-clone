@@ -3,7 +3,7 @@
 // App gọi endpoint này khi mở trang để hiện đúng trạng thái gói + nút Nâng cấp.
 import {
   PRO_PRICE, PRO_CHARS_MONTH, json, err,
-  verifyUser, trialLeft, getSub, subActive, subUsedNow,
+  verifyUser, trialLeft, getSub, subActive, subUsedNow, isAdmin,
 } from "./_lib.js";
 
 export default async function handler(req, res) {
@@ -19,8 +19,14 @@ export default async function handler(req, res) {
   let trials = null;
   try { trials = await trialLeft(user.id, token); } catch { /* gói Pro không cần lượt thử */ }
 
+  if (isAdmin(user)) {
+    return json(res, 200, {
+      plan: "pro", is_admin: true, email: user.email, price: PRO_PRICE,
+      trials_left: null, chars_used: 0, chars_limit: 0, expires_at: null,
+    });
+  }
   json(res, 200, {
-    plan: pro ? "pro" : "free",
+    plan: pro ? "pro" : "free", is_admin: false, email: user.email,
     price: PRO_PRICE,
     trials_left: trials,
     chars_used: pro ? subUsedNow(sub) : 0,

@@ -21,9 +21,15 @@
 <meta name="twitter:description" content="Dán văn bản, chọn giọng, bấm tạo. Có ngay file mp3/wav để lồng tiếng video, làm sách nói, bài giảng hay quảng cáo. 10 lượt thử miễn phí.">
 <meta name="twitter:image" content="https://voicelabs-clone.vercel.app/og-voice-20261216.jpg">
 <link rel="icon" href="/logo.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#3B4D12">
+<link rel="apple-touch-icon" href="/logo.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đoàn Voice AI">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#EEF1DC;--card:#fff;--ink:#233009;--mute:#6B7250;--line:#E1E4CB;--cta:#3B4D12;--cta-ink:#fff}
+:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#EEF1DC;--card:#fff;--ink:#233009;--mute:#454D2A;--line:#E1E4CB;--cta:#3B4D12;--cta-ink:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#101309;--card:#1A1E12;--ink:#F2F5E4;--mute:#A4AB88;--line:#2D3420;--cta:#A1CB35;--cta-ink:#141810}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font:16px/1.6 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
@@ -91,6 +97,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-si
 footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.grid5{grid-template-columns:repeat(2,1fr)}.grid3,.voice-row,.steps{grid-template-columns:1fr}nav{display:none}}
 @media(max-width:400px){body{font-size:15px}.hero{padding:40px 0}section.blk{padding:44px 0}.btn{padding:11px 16px}}
+@media(max-width:640px){header.top .wrap{gap:6px;padding:0 10px}.logo{font-size:15px;white-space:nowrap;gap:6px}.logo img{width:30px;height:30px}.btn{padding:10px 12px;font-size:14px;white-space:nowrap}.dva-install-btn{padding:9px 10px;font-size:13.5px}header.top .btn.main{display:none}}
 </style>
 </head>
 <body>
@@ -99,6 +106,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
   <a class="logo" href="/"><img src="/logo.png" alt="">Đoàn Voice AI</a>
   <nav><a href="#tinh-nang">Tính năng</a><a href="#giong-doc">Giọng đọc</a><a href="#cach-dung">Cách dùng</a><a href="#hoi-dap">Hỏi đáp</a></nav>
   <span class="sp"></span>
+  <span data-install-slot></span>
   <a class="btn ghost" href="/login.html">Đăng nhập</a>
   <a class="btn main" href="/app.html">Mở app</a>
 </div></header>
@@ -178,7 +186,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
   <div class="grid3">
     <div class="card"><span class="ic">🆓</span><b>Miễn phí — 0đ</b><p>10 lượt tạo giọng để trải nghiệm. Mỗi lần tối đa 5.000 ký tự, đủ 32 giọng, tải mp3 / wav.</p></div>
     <div class="card" style="border:2px solid var(--lime)"><span class="ic">⭐</span><b>Pro — 99.000đ/tháng</b><p>200.000 ký tự mỗi tháng, không giới hạn lượt tạo. Hạn 30 ngày từ ngày kích hoạt, hết hạn tự về gói Miễn phí.</p></div>
-    <div class="card"><span class="ic">💳</span><b>Mua bằng chuyển khoản</b><p>Chuyển 99.000đ qua VietQR, nội dung ghi email đăng ký, gửi bill qua Zalo 0909 889 678 để kích hoạt trong ngày.</p></div>
+    <div class="card"><span class="ic">💳</span><b>Mua bằng chuyển khoản</b><p>Nhắn Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">0909 889 678</a> để nhận thông tin chuyển khoản 99.000đ, nội dung ghi email đăng ký, gửi bill qua Zalo để được kích hoạt thủ công trong ngày.</p></div>
   </div>
   <p style="text-align:center;margin-top:18px"><a class="btn main" href="/app.html">Vào app, dùng thử miễn phí →</a></p>
 </div></section>
@@ -190,7 +198,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
   <details><summary>Khóa Gemini là gì, lấy ở đâu?</summary><p>Giọng Gemini chạy bằng khóa API của Google. Bạn lấy miễn phí tại aistudio.google.com/apikey, rồi dán vào app khi chọn giọng Gemini. Giọng HoaiMy và NamMinh không cần khóa.</p></details>
   <details><summary>Khóa Gemini của tôi có bị lưu lại không?</summary><p>Không. Khóa chỉ lưu trong trình duyệt trên máy của bạn và được gửi kèm mỗi lần tạo giọng. Máy chủ Đoàn Voice AI không lưu khóa.</p></details>
   <details><summary>Mỗi lần đọc được bao nhiêu chữ?</summary><p>Tối đa 5.000 ký tự mỗi lần, khoảng một kịch bản video vài phút. Văn bản dài hơn thì chia thành nhiều đoạn rồi ghép lại.</p></details>
-  <details><summary>Tôi dùng trên điện thoại được không?</summary><p>Được. Đoàn Voice AI chạy trên trình duyệt nên mở trên máy tính, máy tính bảng hay máy tính đều dùng được, không cần cài app.</p></details>
+  <details><summary>Tôi dùng trên điện thoại được không?</summary><p>Được. Đoàn Voice AI chạy trên trình duyệt nên mở trên điện thoại, máy tính bảng hay máy tính đều dùng được, không cần cài app.</p></details>
 </div></section>
 
 <!-- 8. Khối kêu gọi cuối -->
@@ -200,7 +208,11 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
   <a class="btn main" href="/app.html">Vào app, dùng thử miễn phí →</a>
 </div></section>
 
-<footer><div class="wrap"><span><b>Đoàn Voice AI</b> — Giọng đọc tiếng Việt tự nhiên</span><span class="sp"></span><a href="/login.html">Đăng nhập</a><a href="/app.html">Mở app</a></div></footer>
+<footer><div class="wrap" style="flex-direction:column;align-items:center;text-align:center;gap:6px">
+  <span><b>Một sản phẩm của Xuân Đoàn AI</b> — Đoàn Voice AI, giọng đọc tiếng Việt tự nhiên</span>
+  <span>Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp · <a href="tel:0909889678" style="white-space:nowrap;font-weight:700">0909&nbsp;889&nbsp;678</a> · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">Nhắn Zalo</a></span>
+  <span><a href="/login.html">Đăng nhập</a> · <a href="/app.html">Mở app</a></span>
+</div></footer>
 
 <script>
 // Giọng mẫu: phát bằng speechSynthesis của trình duyệt, ghi rõ không phải file mẫu thật.
@@ -240,5 +252,6 @@ document.querySelectorAll("[data-sample]").forEach((b) => b.onclick = () => { sh
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 show(0);
 </script>
+<script src="/install.js"></script>
 </body>
 </html>

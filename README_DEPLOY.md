@@ -35,10 +35,12 @@ Kiểm tra lại, theo thứ tự:
 ## Bước 4 — Gói Pro theo tháng (99.000đ/tháng, giá nháp — đổi 1 số ở `api/_lib.js` là xong)
 
 1. Supabase → **SQL Editor** → New query → dán toàn bộ file `supabase/schema-goi-thang.sql` → Run. (Tạo bảng `subscriptions`; chỉ server đọc/ghi bằng service_role.)
-2. Khách chuyển 99.000đ, nội dung ghi email đăng ký → anh tìm `user_id` của khách:
-   `select id, email from auth.users where email = 'khach@example.com';`
-3. Kích hoạt / gia hạn 30 ngày (câu lệnh mẫu đầy đủ trong file `schema-goi-thang.sql`):
-   `insert into public.subscriptions(user_id, plan, expires_at, chars_used, chars_limit, period_start) values ('<user_id>', 'pro', now() + interval '30 days', 0, 200000, now()) on conflict (user_id) do update set plan='pro', expires_at = greatest(public.subscriptions.expires_at, now()) + interval '30 days', chars_used=0, chars_limit=200000, period_start=now(), updated_at=now();`
+2. Khách chuyển 99.000đ, nội dung ghi email đăng ký → anh đăng nhập app bằng email quản trị
+   (mặc định `doan.bxd@gmail.com`, đổi bằng biến môi trường `ADMIN_EMAILS` trên Vercel),
+   mở mục **Cài đặt** trong app, khối **Quản trị — kích hoạt gói Pro**: nhập email khách,
+   chọn số tháng, bấm **Kích hoạt / gia hạn** (gia hạn sớm tự cộng tiếp hạn cũ).
+   Nút **Kiểm tra gói** xem gói/hạn/ký tự đã dùng của khách. Không cần chạy SQL tay nữa
+   (câu lệnh SQL dự phòng vẫn còn trong `schema-goi-thang.sql`).
 4. Kiểm tra: đăng nhập bằng tài khoản khách → `/app.html` hiện "Gói Pro · còn 200.000 ký tự · đến <ngày hết hạn>".
 5. Còn thiếu để bán thật: **số tài khoản + tên ngân hàng của anh để in mã VietQR** trong bảng giá và hộp thoại Nâng cấp (hiện chỉ ghi "liên hệ Zalo 0909 889 678"). SePay tự động kích hoạt sau khi chuyển khoản thì làm sau (mẫu đã có ở ChotAI).
 

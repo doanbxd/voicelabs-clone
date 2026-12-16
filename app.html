@@ -20,9 +20,15 @@
 <meta name="twitter:description" content="Dán văn bản, chọn giọng, tạo file mp3/wav giọng đọc tiếng Việt tự nhiên. 10 lượt thử miễn phí.">
 <meta name="twitter:image" content="https://voicelabs-clone.vercel.app/og-voice-20261216.jpg">
 <link rel="icon" href="/logo.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#3B4D12">
+<link rel="apple-touch-icon" href="/logo.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đoàn Voice AI">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#FFFDF5;--side:#F4F6E4;--line:#E5E6CF;--ink:#233009;--mute:#6B7250;--card:#fff;--sel:#E6EFC6;--primary:#769826;--primary-ink:#fff;--cta:#A1CB35;--cta-ink:#1E2907;--soft-sun:#FFF6CC;--soft-peach:#FFE7D3;--err:#C2410C;--shadow:0 1px 2px rgba(35,48,9,.06),0 6px 18px rgba(35,48,9,.06)}
+:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#FFFDF5;--side:#F4F6E4;--line:#E5E6CF;--ink:#233009;--mute:#454D2A;--card:#fff;--sel:#E6EFC6;--primary:#769826;--primary-ink:#fff;--cta:#A1CB35;--cta-ink:#1E2907;--soft-sun:#FFF6CC;--soft-peach:#FFE7D3;--err:#C2410C;--shadow:0 1px 2px rgba(35,48,9,.06),0 6px 18px rgba(35,48,9,.06)}
 @media(prefers-color-scheme:dark){:root{--bg:#15180E;--side:#1B1F12;--line:#2D3420;--ink:#F2F5E4;--mute:#A4AB88;--card:#1E2315;--sel:#2C3A14;--primary:#A1CB35;--primary-ink:#15180E;--cta:#A1CB35;--cta-ink:#15180E;--soft-sun:#3A3415;--soft-peach:#3D2A1A;--err:#FF9D4D;--shadow:0 1px 2px rgba(0,0,0,.3)}}
 *{box-sizing:border-box}.gate body{visibility:hidden}
 body{margin:0;font:15px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr) 340px;grid-template-rows:56px 1fr 76px}
@@ -111,14 +117,17 @@ footer input[type=range]{accent-color:var(--peach)}
   <nav class="nav">
     <small>Công cụ</small>
     <a href="/app.html" class="on">🗣️ Tạo giọng nói</a>
-    <a href="#" onclick="return false">🔁 Đổi giọng nói (sắp có)</a>
+    <a href="/">🏠 Trang giới thiệu</a>
+    <a href="/#bang-gia">⭐ Bảng giá</a>
   </nav>
+  <p style="margin:auto 8px 14px;font-size:13px;color:var(--mute)"><b>Một sản phẩm của Xuân Đoàn AI</b><br><a href="tel:0909889678" style="white-space:nowrap;color:var(--ink);font-weight:700">0909&nbsp;889&nbsp;678</a></p>
   <div class="stripe"><i style="background:#769826"></i><i style="background:#A1CB35"></i><i style="background:#FFDE4E"></i><i style="background:#FF9D4D"></i></div>
 </aside>
 
 <header>
   <span>🎙️ Chuyển văn bản thành giọng nói</span><span class="tag">Tiếng Việt</span>
   <span class="sp"></span>
+  <span data-install-slot></span>
   <div class="acct" id="acct"></div>
 </header>
 
@@ -130,6 +139,7 @@ footer input[type=range]{accent-color:var(--peach)}
     <div class="err" id="err"></div>
   </div>
   <div class="gens" id="gens"></div>
+  <p style="text-align:center;color:var(--mute);font-size:13.5px;margin:26px 0 6px"><b>Một sản phẩm của Xuân Đoàn AI</b> · <a href="tel:0909889678" style="white-space:nowrap;font-weight:700;color:var(--ink)">0909&nbsp;889&nbsp;678</a> · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">Nhắn Zalo</a></p>
 </main>
 
 <section class="panel">
@@ -149,8 +159,22 @@ footer input[type=range]{accent-color:var(--peach)}
     <div class="sl"><div class="r"><span>Cao độ</span><i id="vp">+0 Hz</i></div><input type="range" id="pitch" min="-50" max="50" value="0"><div class="ends"><span>Trầm</span><span>Cao</span></div></div>
     <div class="sl"><div class="r"><span>Âm lượng</span><i id="vv">+0%</i></div><input type="range" id="volume" min="-50" max="50" value="0"><div class="ends"><span>Nhỏ</span><span>Lớn</span></div></div>
     <button class="ib pill" id="reset" type="button">↺ Đặt lại</button>
+    <div id="adminBox" hidden style="margin-top:26px;border:2px solid var(--lime);border-radius:14px;padding:16px;background:var(--card)">
+      <b style="font-size:16px">🛡️ Quản trị — kích hoạt gói Pro</b>
+      <p style="color:var(--mute);font-size:13.5px;margin:6px 0 12px">Khách chuyển khoản xong, nhập email đăng ký của khách rồi bấm kích hoạt. Gia hạn sớm tự cộng tiếp hạn cũ.</p>
+      <label class="h" for="admEmail" style="margin-top:0">Email khách</label>
+      <input id="admEmail" type="email" placeholder="khach@example.com" autocomplete="off"
+        style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit">
+      <label class="h" for="admMonths">Số tháng</label>
+      <select id="admMonths"><option value="1">1 tháng — 99.000đ</option><option value="3">3 tháng</option><option value="6">6 tháng</option><option value="12">12 tháng</option></select>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="go" id="admGo" type="button" style="flex:1">Kích hoạt / gia hạn</button>
+        <button class="ib pill" id="admCheck" type="button">Kiểm tra gói</button>
+      </div>
+      <p id="admMsg" role="status" style="font-size:14px;margin:12px 0 0;min-height:20px"></p>
+    </div>
   </div>
-  <div id="his" hidden><div class="hist" id="histList"><span class="empty">Chưa có lịch sử.</span></div></div>
+  <div id="his" hidden><div class="hist" id="histList"></div></div>
 </section>
 
 <footer>
@@ -182,9 +206,9 @@ footer input[type=range]{accent-color:var(--peach)}
   </ul>
   <p style="font-size:14px;line-height:1.7;margin:0 0 6px"><b>Cách mua:</b></p>
   <ol style="padding-left:20px;margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.7">
-    <li>Chuyển <b>99.000đ</b> qua VietQR (mã QR đang cập nhật — liên hệ Zalo để lấy số tài khoản).</li>
+    <li>Nhắn Zalo <b>0909 889 678</b> để nhận thông tin chuyển khoản <b>99.000đ</b>.</li>
     <li>Nội dung chuyển khoản ghi đúng <b>email đăng ký</b> của bạn.</li>
-    <li>Gửi bill qua Zalo <b>0909 889 678</b>, tài khoản được kích hoạt Pro trong ngày.</li>
+    <li>Gửi bill qua Zalo, tài khoản được kích hoạt Pro thủ công trong ngày.</li>
   </ol>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="ib pill" id="upcancel" type="button">Đóng</button></div>
 </div></div>
@@ -216,6 +240,7 @@ async function loadPlan() {
 }
 function setPlan(p) {
   plan = p;
+  $("adminBox").hidden = !p.is_admin;
   if (plan.plan === "pro") { $("go").disabled = false; $("go").textContent = "Tạo lời nói"; }
   else if (plan.trials_left != null) setTrial(plan.trials_left);
   acctUI();
@@ -239,6 +264,7 @@ function setTrial(n) {
   acctUI();
 }
 function planText() {
+  if (plan.is_admin) return "Quản trị · gói Pro";
   if (plan.plan === "pro") {
     const left = Math.max(0, (plan.chars_limit || 0) - (plan.chars_used || 0));
     const exp = plan.expires_at ? new Date(plan.expires_at).toLocaleDateString("vi-VN") : "";
@@ -357,10 +383,12 @@ $("go").onclick = async () => {
 };
 
 function render() {
-  $("gens").innerHTML = items.slice(0, 10).map((x, i) =>
-    `<div class="gen${x === cur ? " now" : ""}"><button class="ib p" data-p="${i}" aria-label="Phát" type="button">▶</button><div class="t"><b>${esc(x.text)}</b><span>${esc(vname(x.voice))}</span></div><a class="ib" title="Tải xuống" href="${x.url}" download="doan-voice-ai-${x.id}.${x.ext}">⬇</a><button class="ib" title="Xoá" data-d="${i}" type="button">✕</button></div>`).join("");
+  $("gens").innerHTML = items.length ? items.slice(0, 10).map((x, i) =>
+    `<div class="gen${x === cur ? " now" : ""}"><button class="ib p" data-p="${i}" aria-label="Phát" type="button">▶</button><div class="t"><b>${esc(x.text)}</b><span>${esc(vname(x.voice))}</span></div><a class="ib" title="Tải xuống" href="${x.url}" download="doan-voice-ai-${x.id}.${x.ext}">⬇</a><button class="ib" title="Xoá" data-d="${i}" type="button">✕</button></div>`).join("")
+    : '<div class="gen" style="display:block;text-align:center;padding:22px"><b style="font-size:16px">Chưa có giọng đọc nào</b><p style="color:var(--mute);margin:6px 0 14px">Dán văn bản vào ô trên, chọn giọng ở mục Cài đặt, rồi bấm Tạo lời nói. File tạo xong sẽ hiện ở đây để nghe và tải về.</p><button class="go" type="button" onclick="document.getElementById(\'text\').focus()">Nhập văn bản ngay</button></div>';
   $("histList").innerHTML = items.map((x, i) =>
-    `<div class="hi" data-p="${i}"><b>${esc(x.text.slice(0, 70))}</b><span>${esc(vname(x.voice))} · ${new Date(x.time).toLocaleString("vi-VN")}</span></div>`).join("") || '<span class="empty">Chưa có lịch sử.</span>';
+    `<div class="hi" data-p="${i}"><b>${esc(x.text.slice(0, 70))}</b><span>${esc(vname(x.voice))} · ${new Date(x.time).toLocaleString("vi-VN")}</span></div>`).join("")
+    || '<div class="hi" style="cursor:default;text-align:center;padding:18px"><b>Chưa có lịch sử</b><span>Tạo giọng đọc đầu tiên ở mục Cài đặt, lịch sử sẽ hiện tại đây trong phiên này.</span></div>';
 }
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 document.addEventListener("click", (e) => {
@@ -379,6 +407,30 @@ au.onpause = () => $("pp").textContent = "▶";
 au.ontimeupdate = () => { $("cur").textContent = t(au.currentTime); $("seek").value = au.duration ? au.currentTime / au.duration * 1000 : 0; };
 au.onloadedmetadata = () => $("dur").textContent = t(au.duration);
 $("seek").oninput = () => { if (au.duration) au.currentTime = $("seek").value / 1000 * au.duration; };
+
+// Quản trị: kích hoạt/kiểm tra gói khách qua /api/admin (máy chủ kiểm quyền).
+async function admCall(method) {
+  const email = $("admEmail").value.trim(), msg = $("admMsg");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "Hãy nhập email khách hợp lệ."; $("admEmail").focus(); return; }
+  $("admGo").disabled = true; $("admCheck").disabled = true; msg.textContent = "Đang xử lý…";
+  try {
+    const opt = { method, headers: { Authorization: "Bearer " + session.access_token } };
+    let url = "/api/admin";
+    if (method === "GET") url += "?email=" + encodeURIComponent(email);
+    else { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify({ email, months: +$("admMonths").value }); }
+    const r = await fetch(url, opt);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ("Lỗi " + r.status));
+    const exp = j.expires_at ? new Date(j.expires_at).toLocaleDateString("vi-VN") : "—";
+    msg.textContent = method === "POST"
+      ? `Đã kích hoạt Pro cho ${j.email} thêm ${j.months_added} tháng, hạn đến ${exp}.`
+      : `${j.email}: gói ${j.plan === "pro" ? "Pro" : "Miễn phí"}${j.plan === "pro" ? ", hạn đến " + exp + `, đã dùng ${(j.chars_used||0).toLocaleString("vi-VN")}/${(j.chars_limit||0).toLocaleString("vi-VN")} ký tự` : ""}.`;
+  } catch (e) { msg.textContent = e.message; }
+  finally { $("admGo").disabled = false; $("admCheck").disabled = false; }
+}
+$("admGo").onclick = () => admCall("POST");
+$("admCheck").onclick = () => admCall("GET");
 </script>
+<script src="/install.js"></script>
 </body>
 </html>

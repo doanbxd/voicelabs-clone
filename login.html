@@ -21,9 +21,15 @@
 <meta name="twitter:description" content="Đăng nhập hoặc tạo tài khoản Đoàn Voice AI miễn phí — 10 lượt tạo giọng đọc tiếng Việt.">
 <meta name="twitter:image" content="https://voicelabs-clone.vercel.app/og-voice-20261216.jpg">
 <link rel="icon" href="/logo.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#3B4D12">
+<link rel="apple-touch-icon" href="/logo.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đoàn Voice AI">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#EEF1DC;--card:#fff;--ink:#233009;--mute:#6B7250;--line:#E1E4CB;--field:#FAFBF3;--primary:#3B4D12;--primary-ink:#fff;--err:#C2410C;--ok:#4D6B12;--shadow:0 2px 6px rgba(35,48,9,.06),0 24px 60px rgba(35,48,9,.16)}
+:root{--olive:#769826;--lime:#A1CB35;--sun:#FFDE4E;--peach:#FF9D4D;--bg:#EEF1DC;--card:#fff;--ink:#233009;--mute:#454D2A;--line:#E1E4CB;--field:#FAFBF3;--primary:#3B4D12;--primary-ink:#fff;--err:#C2410C;--ok:#4D6B12;--shadow:0 2px 6px rgba(35,48,9,.06),0 24px 60px rgba(35,48,9,.16)}
 @media(prefers-color-scheme:dark){:root{--bg:#101309;--card:#1A1E12;--ink:#F2F5E4;--mute:#A4AB88;--line:#2D3420;--field:#141810;--primary:#A1CB35;--primary-ink:#141810;--err:#FF9D4D;--ok:#C3E06A;--shadow:0 24px 60px rgba(0,0,0,.5)}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font:15px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(circle at 8% 12%,rgba(161,203,53,.28),transparent 32%),radial-gradient(circle at 92% 88%,rgba(255,157,77,.22),transparent 30%),radial-gradient(circle at 85% 10%,rgba(255,222,78,.22),transparent 26%);display:grid;place-items:center;padding:24px 16px}
 button,input{font:inherit}
@@ -75,7 +81,7 @@ button,input{font:inherit}
 .field{margin-bottom:12px;position:relative}
 .field input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);outline:none}
 .field input:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(161,203,53,.3)}
-.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);cursor:pointer;font-size:13.5px;padding:6px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);cursor:pointer;font-size:13.5px;padding:6px;min-width:44px;min-height:44px}
 .remember{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin:2px 0 16px;cursor:pointer}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btn{padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
@@ -87,8 +93,8 @@ button,input{font:inherit}
 .fine{color:var(--mute);font-size:13.5px;margin:18px 0 0}
 @media(max-width:960px){
   .wrap{grid-template-columns:1fr;border-radius:22px}
-  .hero{min-height:0;padding:28px 24px}
-  .hero h1{font-size:26px}.hero p,.chips,.scene{display:none}
+  .hero{min-height:0;padding:24px}
+  .hero h1{font-size:25px}.hero p,.chips,.scene,.hero>.gift,.hero>.wave{display:none}
   .mhead{display:block}
   .mhead .brand2{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
   .mhead .brand2 img{width:42px;height:42px;border-radius:11px}
@@ -137,13 +143,13 @@ button,input{font:inherit}
     <div class="brand"><img src="/logo.png" alt=""><span>Đoàn Voice AI</span></div>
     <p class="sub">Đăng nhập hoặc tạo tài khoản miễn phí để bắt đầu.</p>
     <span class="badge">Đang mở miễn phí cho mọi người</span>
-    <div class="oauth">
+    <div class="oauth" id="oauthBox" hidden>
       <button class="ob" data-p="google" type="button"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Tiếp tục với Google</button>
     </div>
-    <div class="or">hoặc dùng email</div>
+    <div class="or" id="orLine" hidden>hoặc dùng email</div>
     <form id="f" novalidate autocomplete="off">
       <div class="field"><input id="email" name="vl-email" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email" required></div>
-      <div class="field"><input id="pw" name="vl-pass" type="password" autocomplete="new-password" placeholder="Mật khẩu (ít nhất 8 ký tự)" aria-label="Mật khẩu" minlength="8"><button type="button" class="eye" id="eye">Hiện</button></div>
+      <div class="field"><input id="pw" name="vl-pass" type="password" autocomplete="new-password" placeholder="Mật khẩu (ít nhất 8 ký tự)" aria-label="Mật khẩu"><button type="button" class="eye" id="eye">Hiện</button></div>
       <label class="remember"><input type="checkbox" id="remember" checked> Nhớ tài khoản trên máy này</label>
       <div class="row">
         <button class="btn main" id="login" type="submit">Đăng nhập</button>
@@ -153,7 +159,9 @@ button,input{font:inherit}
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <button class="lnk" id="magic" type="button">Quên mật khẩu? Gửi link đăng nhập vào email</button>
     <p class="fine">Mỗi tài khoản mới được 10 lượt tạo giọng miễn phí.</p>
-    <p class="fine" id="cfgWarn" hidden style="color:var(--err)">⚠️ Chưa cấu hình Supabase: điền SUPABASE_URL và SUPABASE_ANON_KEY vào <b>config.js</b> (xem README_DEPLOY.md Bước 1–2) rồi tải lại trang.</p>
+    <p class="fine" id="cfgWarn" hidden style="color:var(--err)">⚠️ Hệ thống đăng nhập đang bảo trì. Bạn thử lại sau ít phút, hoặc nhắn Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">0909 889 678</a> để được hỗ trợ.</p>
+    <p class="fine"><span data-install-slot></span></p>
+    <p class="fine" style="text-align:center"><b>Một sản phẩm của Xuân Đoàn AI</b><br><a href="tel:0909889678" style="white-space:nowrap;font-weight:700">0909&nbsp;889&nbsp;678</a></p>
   </section>
 </div>
 
@@ -192,7 +200,7 @@ const vi = (e) => {
   if (VI[m]) return VI[m];
   if (/rate limit|too many/i.test(m)) return "Bạn thao tác quá nhanh hoặc đã gửi quá nhiều email. Vui lòng thử lại sau ít phút.";
   if (/at least 6/i.test(m)) return "Mật khẩu cần ít nhất 8 ký tự.";
-  if (/fetch/i.test(m)) return "Không kết nối được, kiểm tra mạng rồi thử lại.";
+  if (/fetch|network|load failed/i.test(m)) return "Hệ thống đăng nhập đang gián đoạn. Bạn thử lại sau ít phút, hoặc nhắn Zalo 0909 889 678 để được hỗ trợ.";
   return m;
 };
 const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -205,7 +213,7 @@ function read(needPw) {
 }
 function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
 const enter = () => { A.setGuest(false); location.replace(HOME); };
-const needConfig = () => { if (!A.isConfigured()) { say("Chưa cấu hình Supabase — điền config.js trước (xem README_DEPLOY.md)."); return true; } return false; };
+const needConfig = () => { if (!A.isConfigured()) { say("Hệ thống đăng nhập đang bảo trì. Bạn thử lại sau ít phút, hoặc nhắn Zalo 0909 889 678 để được hỗ trợ."); return true; } return false; };
 
 // Đã đăng nhập rồi thì vào thẳng app.
 if (A.isConfigured()) A.client().auth.getSession().then(({ data }) => { if (data.session) enter(); });
@@ -255,15 +263,17 @@ $("magic").onclick = async () => {
 let enabled = {};
 if (A.isConfigured()) A.providers().then((p) => {
   enabled = p;
-  document.querySelectorAll(".ob").forEach((b) => { if (!p[b.dataset.p]) b.setAttribute("aria-disabled", "true"); });
+  // Chỉ hiện nút Google khi đã bật thật trong hệ thống — không để nút chết.
+  if (p.google) { $("oauthBox").hidden = false; $("orLine").hidden = false; }
 });
 document.querySelectorAll(".ob").forEach((b) => b.onclick = async () => {
-  if (!A.isConfigured()) return say("Chưa cấu hình Supabase — điền config.js trước (xem README_DEPLOY.md).");
-  if (!enabled[b.dataset.p]) return say("Đăng nhập bằng Google sắp có. Bạn dùng email ở dưới nhé.");
+  if (!A.isConfigured()) return say("Hệ thống đăng nhập đang bảo trì. Bạn thử lại sau ít phút.");
+  if (!enabled[b.dataset.p]) return say("Đăng nhập bằng Google chưa mở. Bạn dùng email ở dưới nhé.");
   A.setRemember($("remember").checked);
   const { error } = await A.client().auth.signInWithOAuth({ provider: b.dataset.p, options: { redirectTo: HOME } });
   if (error) say(vi(error));
 });
 </script>
+<script src="/install.js"></script>
 </body>
 </html>

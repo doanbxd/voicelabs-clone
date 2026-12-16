@@ -10,7 +10,7 @@ import { tts as edgeTts } from "edge-tts/out/index.js";
 import {
   TRIAL_TOTAL, MAX_CHARS, HOURLY_LIMIT, PRO_CHARS_MONTH,
   SUPABASE_URL, ANON, SERVICE, json, err,
-  verifyUser, trialLeft, trialUse, getSub, subActive, subUsedNow, subUse,
+  verifyUser, trialLeft, trialUse, getSub, subActive, subUsedNow, subUse, isAdmin,
 } from "./_lib.js";
 
 // Giới hạn giờ lưu trong bộ nhớ tiến trình: trên serverless mỗi phiên chạy
@@ -86,11 +86,14 @@ export default async function handler(req, res) {
 
   // Gói Pro theo tháng: còn hạn thì dùng ký tự tháng, không trừ lượt thử.
   // Hết hạn thì tự về gói Miễn phí.
+  const admin = isAdmin(user);
   let sub = null;
   try { sub = await getSub(user.id); } catch { sub = null; }
-  const pro = subActive(sub);
+  const pro = admin || subActive(sub);
   let left = null, usedNow = 0, charsLimit = PRO_CHARS_MONTH;
-  if (pro) {
+  if (admin) {
+    // Quản trị dùng không trừ lượt/ký tự.
+  } else if (pro) {
     usedNow = subUsedNow(sub);
     charsLimit = sub.chars_limit || PRO_CHARS_MONTH;
     if (usedNow + text.length > charsLimit) {
@@ -103,8 +106,13 @@ export default async function handler(req, res) {
   }
 
   const voice = String(body.voice || "HoaiMy");
-  const rate = Number(body.rate) || 0, pitch = Number(body.pitch) || 0, volume = Number(body.volume) || 0;
-  const style = String(body.style || "").trim();
+  const GEMINI_VOICES = new Set(["Charon","Kore","Puck","Zephyr","Fenrir","Leda","Orus","Aoede","Callirrhoe","Autonoe","Enceladus","Iapetus","Umbriel","Algieba","Despina","Erinome","Algenib","Rasalgethi","Laomedeia","Achernar","Alnilam","Schedar","Gacrux","Pulcherrima","Achird","Zubenelgenubi","Vindemiatrix","Sadachbia","Sadaltager","Sulafat"]);
+  if (voice.startsWith("gemini:") ? !GEMINI_VOICES.has(voice.slice(7)) : !(voice in EDGE_VOICES)) {
+    return err(res, 400, "Giọng đọc không hợp lệ, hãy chọn lại giọng.", "bad_voice");
+  }
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || 0));
+  const rate = clamp(body.rate, -50, 100), pitch = clamp(body.pitch, -50, 50), volume = clamp(body.volume, -50, 50);
+  const style = String(body.style || "").trim().slice(0, 300);
 
   let audio;
   try {
@@ -113,7 +121,7 @@ export default async function handler(req, res) {
       if (!key) return err(res, 400, "Giọng Gemini cần khóa API miễn phí của bạn.", "missing_gemini_key");
       audio = await geminiTts({ text, voiceName: voice.slice(7), style, geminiKey: key });
     } else {
-      const edgeVoice = EDGE_VOICES[voice] || voice;
+      const edgeVoice = EDGE_VOICES[voice];
       // Edge TTS qua WebSocket đôi khi lỗi thoáng qua (đặc biệt trên serverless):
       // thử lại 1 lần trước khi báo lỗi, để không mất lượt vì lỗi mạng nhất thời.
       let buf;
@@ -133,14 +141,16 @@ export default async function handler(req, res) {
       return err(res, 400, "Khóa Gemini chưa đúng. Kiểm tra lại khóa rồi thử lại.", "bad_gemini_key");
     }
     if (voice.startsWith("gemini:")) {
-      return err(res, 502, "Giọng Gemini tạm lỗi: " + m.slice(0, 120), "gemini_unavailable");
+      return err(res, 502, "Giọng Gemini tạm lỗi, bạn thử lại sau ít phút.", "gemini_unavailable");
     }
-    return err(res, 502, "Giọng đọc chuẩn tạm không dùng được (" + m.slice(0, 120) + "). Thử lại hoặc chuyển sang giọng Gemini.", "edge_unavailable");
+    return err(res, 502, "Giọng đọc chuẩn tạm không dùng được. Thử lại hoặc chuyển sang giọng Gemini.", "edge_unavailable");
   }
 
   // Thành công mới trừ lượt (Free) hoặc cộng ký tự (Pro).
   let extra = { "x-plan": pro ? "pro" : "free" };
-  if (pro) {
+  if (admin) {
+    // không trừ gì
+  } else if (pro) {
     try {
       const charsLeft = await subUse(user.id, sub, text.length);
       extra["x-chars-remaining"] = String(charsLeft);
